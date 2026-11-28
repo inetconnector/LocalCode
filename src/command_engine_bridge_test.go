@@ -32,7 +32,7 @@ func TestCommandEngineProxyForwardsLoopbackAndTagsLocalCodeOrigin(t *testing.T) 
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
-			"status": "SUCCESS",
+			"status":      "SUCCESS",
 			"cost_policy": map[string]any{"actual_external_cost": 0},
 		})
 	}))
