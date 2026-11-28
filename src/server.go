@@ -118,6 +118,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/adb/devices", s.handleADBDevices)
 	s.mux.HandleFunc("/api/adb/deploy", s.handleADBDeploy)
 	s.mux.HandleFunc("/api/adb/action", s.handleADBAction)
+	s.mux.HandleFunc("/api/v1/commands", s.handleCommandEngineProxy)
+	s.mux.HandleFunc("/api/v1/commands/", s.handleCommandEngineProxy)
 	RegisterPTYRoutes(s.mux, s.state.EnsurePTYManager())
 }
 
