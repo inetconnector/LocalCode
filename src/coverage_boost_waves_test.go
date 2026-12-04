@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -176,10 +177,13 @@ func TestCoverageBoost_BatchExecProgressAndAuthMirroring(t *testing.T) {
 	}
 
 	// syncRunProgressBlueprint + mirrorProgressToSuite + syncSwarmRosterToAgentOS with X-AgentOS-Token
+	var tokMu sync.Mutex
 	var gotAgentToken string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if tok := r.Header.Get("X-AgentOS-Token"); tok != "" {
+			tokMu.Lock()
 			gotAgentToken = tok
+			tokMu.Unlock()
 		}
 		w.WriteHeader(http.StatusOK)
 	}))
@@ -199,8 +203,11 @@ func TestCoverageBoost_BatchExecProgressAndAuthMirroring(t *testing.T) {
 
 	mirrorProgressToSuite(&RunProgressState{RunID: "run-1", Active: true, Focus: "testing"})
 	syncSwarmRosterToAgentOS(proj, 1, []SwarmSubagentEntry{{ID: "ag-1", Status: "running"}})
-	if gotAgentToken != "unit-secret-token-42" {
-		t.Fatalf("expected X-AgentOS-Token propagation, got %q", gotAgentToken)
+	tokMu.Lock()
+	capturedToken := gotAgentToken
+	tokMu.Unlock()
+	if capturedToken != "unit-secret-token-42" {
+		t.Fatalf("expected X-AgentOS-Token propagation, got %q", capturedToken)
 	}
 	if activeParallelReadWorkers() < 0 {
 		t.Fatalf("expected non-negative activeParallelReadWorkers")
