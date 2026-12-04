@@ -1364,10 +1364,10 @@ func fetchOntologicalPromptBrief(ctx context.Context, task, project string) stri
 	}
 	var parsed struct {
 		Refined struct {
-			Language            string   `json:"language"`
-			TaskMode            string   `json:"task_mode"`
-			CrossLingualEnTerms []string `json:"cross_lingual_en_terms"`
-			SearchQueries       []string `json:"search_queries"`
+			Language             string   `json:"language"`
+			TaskMode             string   `json:"task_mode"`
+			CrossLingualEnTerms  []string `json:"cross_lingual_en_terms"`
+			SearchQueries        []string `json:"search_queries"`
 			ExtractedConstraints []string `json:"extracted_constraints"`
 		} `json:"refined"`
 	}
