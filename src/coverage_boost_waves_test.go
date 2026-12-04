@@ -6,6 +6,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 func TestCoverageBoost_FrontierHarnessPlanAndRepoMap(t *testing.T) {
@@ -356,4 +359,365 @@ func TestCoverageBoost_RepoMemoryBrowserOllamaAndVerifier(t *testing.T) {
 		t.Fatalf("expected error on unsupported LSP extension")
 	}
 	_ = powershellExecutable(proj, cfg)
+}
+
+func TestCoverageBoost_CIUncoveredCorePaths(t *testing.T) {
+	ctx := context.Background()
+	proj := t.TempDir()
+	cfg := defaultConfig()
+	cfg.RootProjectDir = filepath.Dir(proj)
+
+	// 1. fetchOntologicalPromptBrief: non-loopback rejected, 500 ignored, invalid JSON ignored, 200 formatted
+	t.Setenv("NOMA_BRIDGE_URL", "https://example.com:9090")
+	if got := fetchOntologicalPromptBrief(ctx, "fix auth", proj); got != "" {
+		t.Fatalf("expected empty brief for non-loopback URL, got %q", got)
+	}
+	var briefMode string
+	briefSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch briefMode {
+		case "500":
+			w.WriteHeader(http.StatusInternalServerError)
+		case "badjson":
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte("{not-json"))
+		default:
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"refined":{"language":"de","task_mode":"code_edit","cross_lingual_en_terms":["authentication","token"],"extracted_constraints":["fail-closed","de/en"]}}`))
+		}
+	}))
+	defer briefSrv.Close()
+	t.Setenv("NOMA_BRIDGE_URL", briefSrv.URL)
+	briefMode = "500"
+	if got := fetchOntologicalPromptBrief(ctx, "fix auth", proj); got != "" {
+		t.Fatalf("expected empty brief on 500, got %q", got)
+	}
+	briefMode = "badjson"
+	if got := fetchOntologicalPromptBrief(ctx, "fix auth", proj); got != "" {
+		t.Fatalf("expected empty brief on bad JSON, got %q", got)
+	}
+	briefMode = "ok"
+	if got := fetchOntologicalPromptBrief(ctx, "fix auth", proj); !strings.Contains(got, "authentication") || !strings.Contains(got, "fail-closed") {
+		t.Fatalf("expected formatted ontological brief, got %q", got)
+	}
+
+	// 2. detectFakeNodeTestRunner, detectClassicScriptESMSyntax, projectUsesPackageESM
+	if msg := detectFakeNodeTestRunner("app.test.js", "try { run(); } catch (e) { console.error(e); }"); msg == "" {
+		t.Fatalf("expected fake node test runner warning")
+	}
+	if msg := detectFakeNodeTestRunner("app.test.js", "const test = require('node:test');"); msg != "" {
+		t.Fatalf("unexpected warning for valid node:test runner: %s", msg)
+	}
+	if msg := detectClassicScriptESMSyntax(proj, "app.js", "export function foo() {}\n"); msg == "" {
+		t.Fatalf("expected classic script ESM syntax warning")
+	}
+	_ = os.WriteFile(filepath.Join(proj, "package.json"), []byte(`{"type":"module"}`), 0o644)
+	if !projectUsesPackageESM(proj) {
+		t.Fatalf("expected projectUsesPackageESM=true")
+	}
+	if msg := detectClassicScriptESMSyntax(proj, "app.js", "export function foo() {}\n"); msg != "" {
+		t.Fatalf("unexpected ESM warning when package.json sets type:module: %s", msg)
+	}
+
+	// 3. LlamaCppBackend.Chat (content JSON, tool_calls, and HTTP error)
+	var llmMode string
+	llmSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch llmMode {
+		case "err":
+			w.WriteHeader(http.StatusBadGateway)
+			_, _ = w.Write([]byte(`{"error":"upstream failed"}`))
+		case "tools":
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"","tool_calls":[{"id":"call_1","type":"function","function":{"name":"read_file","arguments":"{\"path\":\"a.txt\"}"}}]}}]}`))
+		default:
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"Result: {\"action\":\"finish\",\"summary\":\"done\"}"}}]}`))
+		}
+	}))
+	defer llmSrv.Close()
+	lb := NewLlamaCppBackend(llmSrv.URL, "")
+	llmMode = "json"
+	out, err := lb.Chat(ctx, "qwen3:14b", []OllamaMessage{{Role: "system", Content: "sys"}, {Role: "user", Content: "hi"}}, map[string]any{
+		"temperature": 0.2,
+		"max_tokens":  256,
+		"tools":       []ToolDefinition{{Name: "read_file", Description: "read"}},
+	})
+	if err != nil || !strings.Contains(out, `"action":"finish"`) {
+		t.Fatalf("LlamaCppBackend.Chat json path failed: out=%q err=%v", out, err)
+	}
+	llmMode = "tools"
+	outTools, err := lb.Chat(ctx, "qwen3:14b", []OllamaMessage{{Role: "user", Content: "read"}}, nil)
+	if err != nil || !strings.Contains(outTools, "read_file") {
+		t.Fatalf("LlamaCppBackend.Chat tools path failed: out=%q err=%v", outTools, err)
+	}
+	llmMode = "err"
+	if _, err := lb.Chat(ctx, "qwen3:14b", []OllamaMessage{{Role: "user", Content: "fail"}}, nil); err == nil {
+		t.Fatalf("expected error from LlamaCppBackend.Chat on 502")
+	}
+
+	// 4. loopbackOnlyDialContext & publicOnlyDialContext SSRF guards
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			_ = c.Close()
+		}
+	}()
+	if _, err := loopbackOnlyDialContext(ctx, "tcp", "no-port"); err == nil {
+		t.Fatalf("expected error on missing port")
+	}
+	if _, err := loopbackOnlyDialContext(ctx, "tcp", "8.8.8.8:80"); err == nil {
+		t.Fatalf("expected SSRF block on non-loopback IP")
+	}
+	if _, err := loopbackOnlyDialContext(ctx, "tcp", "example.com:80"); err == nil {
+		t.Fatalf("expected SSRF block on non-loopback hostname")
+	}
+	if c, err := loopbackOnlyDialContext(ctx, "tcp", ln.Addr().String()); err != nil {
+		t.Fatalf("expected loopback IP dial to succeed: %v", err)
+	} else {
+		_ = c.Close()
+	}
+	_, portStr, _ := net.SplitHostPort(ln.Addr().String())
+	if c, err := loopbackOnlyDialContext(ctx, "tcp", "localhost:"+portStr); err == nil {
+		_ = c.Close()
+	}
+	if _, err := publicOnlyDialContext(ctx, "tcp", "no-port"); err == nil {
+		t.Fatalf("expected error on missing port in publicOnlyDialContext")
+	}
+	if _, err := publicOnlyDialContext(ctx, "tcp", "127.0.0.1:80"); err == nil {
+		t.Fatalf("expected private IP block for 127.0.0.1")
+	}
+	if _, err := publicOnlyDialContext(ctx, "tcp", "10.0.0.1:80"); err == nil {
+		t.Fatalf("expected private IP block for 10.0.0.1")
+	}
+	if _, err := publicOnlyDialContext(ctx, "tcp", "localhost:80"); err == nil {
+		t.Fatalf("expected localhost DNS resolution block in publicOnlyDialContext")
+	}
+
+	// 5. HookVetoError.Error & hookToolMatches
+	var nilVeto *HookVetoError
+	if nilVeto.Error() != "" {
+		t.Fatalf("expected empty string for nil HookVetoError")
+	}
+	v1 := &HookVetoError{Event: HookEventPreToolUse, ExitCode: 2}
+	if !strings.Contains(v1.Error(), "exit code 2") {
+		t.Fatalf("unexpected default veto error: %q", v1.Error())
+	}
+	v2 := &HookVetoError{Event: HookEventPreToolUse, HookName: "guard", Reason: "denied"}
+	if !strings.Contains(v2.Error(), "guard") || !strings.Contains(v2.Error(), "denied") {
+		t.Fatalf("unexpected named veto error: %q", v2.Error())
+	}
+	if !hookToolMatches("*", "write_file") || !hookToolMatches("write_*", "write_file") || hookToolMatches("read_file", "write_file") {
+		t.Fatalf("hookToolMatches mismatch")
+	}
+
+	// 6. ensureSelectedEditingEngineRuntime
+	cfgNative := defaultConfig()
+	cfgNative.EditingEngine = editingEngineNative
+	if _, detail, err := ensureSelectedEditingEngineRuntime(ctx, cfgNative); err != nil || detail == "" {
+		t.Fatalf("native runtime check failed: %q %v", detail, err)
+	}
+	cfgDisabled := defaultConfig()
+	cfgDisabled.EditingEngine = editingEngineAider
+	cfgDisabled.AiderEnabled = false
+	if outCfg, _, err := ensureSelectedEditingEngineRuntime(ctx, cfgDisabled); err != nil || outCfg.EditingEngine != editingEngineNative {
+		t.Fatalf("disabled aider should fall back to native: cfg=%q err=%v", outCfg.EditingEngine, err)
+	}
+	cfgNoAuto := defaultConfig()
+	cfgNoAuto.EditingEngine = editingEngineAider
+	cfgNoAuto.AiderEnabled = true
+	cfgNoAuto.AiderAutoInstall = false
+	cfgNoAuto.AiderExecutable = filepath.Join(proj, "nonexistent-aider.exe")
+	_, _, _ = ensureSelectedEditingEngineRuntime(ctx, cfgNoAuto)
+	cfgNoDL := cfgNoAuto
+	cfgNoDL.AiderAutoInstall = true
+	cfgNoDL.SetupDownloadsEnabled = false
+	_, _, _ = ensureSelectedEditingEngineRuntime(ctx, cfgNoDL)
+
+	// 7. childRoleDisplayName, childBudgetDetail, builtinMCPInstructions, toolInventorySummary
+	for _, lang := range []string{"de", "en"} {
+		c := defaultConfig()
+		c.Language = lang
+		for _, role := range []AgentRole{AgentRolePlanner, AgentRoleReviewer, AgentRoleBuilder, AgentRoleIntegrator, AgentRoleTestAgent, AgentRoleExplorer} {
+			if childRoleDisplayName(c, role) == "" {
+				t.Fatalf("empty display name for %s/%s", lang, role)
+			}
+		}
+		if childBudgetDetail(c, AgentBudget{ModelCalls: 10, ToolCalls: 20, EstimatedTokenBudget: 1000}, AgentUsage{ModelCalls: 2}) == "" {
+			t.Fatalf("empty childBudgetDetail")
+		}
+		for _, preset := range []string{"filesystem", "powershell", "git", "other"} {
+			_ = builtinMCPInstructions(preset, c)
+		}
+	}
+	cfgNoDisc := defaultConfig()
+	cfgNoDisc.AutoDiscoverTools = false
+	if !strings.Contains(toolInventorySummary(proj, cfgNoDisc), "deaktiviert") {
+		t.Fatalf("expected disabled toolInventorySummary message")
+	}
+	cfgDisc := defaultConfig()
+	cfgDisc.AutoDiscoverTools = true
+	if toolInventorySummary(proj, cfgDisc) == "" {
+		t.Fatalf("expected non-empty toolInventorySummary")
+	}
+
+	// 8. readGitHeadFast (missing, detached, resolved ref, unborn ref)
+	gitDir := t.TempDir()
+	if readGitHeadFast(gitDir) != "" {
+		t.Fatalf("expected empty head without .git")
+	}
+	_ = os.MkdirAll(filepath.Join(gitDir, ".git", "refs", "heads"), 0o755)
+	_ = os.WriteFile(filepath.Join(gitDir, ".git", "HEAD"), []byte("deadbeef123456\n"), 0o644)
+	if got := readGitHeadFast(gitDir); got != "deadbeef123456" {
+		t.Fatalf("expected detached head, got %q", got)
+	}
+	_ = os.WriteFile(filepath.Join(gitDir, ".git", "HEAD"), []byte("ref: refs/heads/unborn\n"), 0o644)
+	if got := readGitHeadFast(gitDir); got != "refs/heads/unborn" {
+		t.Fatalf("expected unborn ref path, got %q", got)
+	}
+	_ = os.WriteFile(filepath.Join(gitDir, ".git", "refs", "heads", "main"), []byte("cafebabe987654\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(gitDir, ".git", "HEAD"), []byte("ref: refs/heads/main\n"), 0o644)
+	if got := readGitHeadFast(gitDir); got != "cafebabe987654" {
+		t.Fatalf("expected resolved main ref, got %q", got)
+	}
+
+	// 9. E2EE SafetyFingerprint & RelayWorkstationBridge.HandledFrames
+	kpA, err := GenerateRelayKeyPair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	kpB, err := GenerateRelayKeyPair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, err := DeriveRelaySessionKeys(kpA.Private, kpB.Public, "sess-cov-12345678", RelayRoleWorkstation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs, err := NewRelayCipherState(keys, RelayRoleWorkstation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cs.SafetyFingerprint() == "" {
+		t.Fatalf("expected non-empty SafetyFingerprint")
+	}
+	bridge := &RelayWorkstationBridge{}
+	if bridge.HandledFrames() != 0 {
+		t.Fatalf("expected 0 HandledFrames")
+	}
+
+	// 10. MissionRecoveryContinuationMaterialization, StartMissionRecoveryContinuation, handleDesktopMissionRecoverySnapshot
+	state := NewAppState(cfg, NewOllamaClient())
+	state.Project = proj
+	_, _ = state.MissionRecoveryContinuationMaterialization("missing-run", "task-1")
+	_, _ = state.StartMissionRecoveryContinuation(ctx, "missing-run", "task-1", MissionRecoveryContinuationPreconditions{})
+
+	rrM := httptest.NewRecorder()
+	handleDesktopMissionRecoverySnapshot(rrM, httptest.NewRequest(http.MethodPost, "/api/mission-recovery", nil), nil)
+	if rrM.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405, got %d", rrM.Code)
+	}
+	rrNF := httptest.NewRecorder()
+	handleDesktopMissionRecoverySnapshot(rrNF, httptest.NewRequest(http.MethodGet, "/api/mission-recovery?mission_id=m1", nil), func(string) (DesktopMissionRecoverySnapshot, error) {
+		return DesktopMissionRecoverySnapshot{}, errDesktopMissionRecoveryNotFound
+	})
+	if rrNF.Code != http.StatusNoContent {
+		t.Fatalf("expected 204, got %d", rrNF.Code)
+	}
+	rrCF := httptest.NewRecorder()
+	handleDesktopMissionRecoverySnapshot(rrCF, httptest.NewRequest(http.MethodGet, "/api/mission-recovery?run_id=r1", nil), func(string) (DesktopMissionRecoverySnapshot, error) {
+		return DesktopMissionRecoverySnapshot{}, errors.New("stale")
+	})
+	if rrCF.Code != http.StatusConflict {
+		t.Fatalf("expected 409, got %d", rrCF.Code)
+	}
+
+	// 11. RemoteServer.handlePairStatus + Server.handleShutdown + handleAiderSetup + handleAiderUndo
+	rs := NewRemoteServer(state)
+	rrP1 := httptest.NewRecorder()
+	rs.handlePairStatus(rrP1, httptest.NewRequest(http.MethodPost, "/remote/api/pair/status", nil))
+	if rrP1.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405")
+	}
+	rrP2 := httptest.NewRecorder()
+	rs.handlePairStatus(rrP2, httptest.NewRequest(http.MethodGet, "/remote/api/pair/status", nil))
+	if rrP2.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400")
+	}
+	rrP3 := httptest.NewRecorder()
+	rs.handlePairStatus(rrP3, httptest.NewRequest(http.MethodGet, "/remote/api/pair/status?request_id=none", nil))
+	if rrP3.Code != http.StatusOK || !strings.Contains(rrP3.Body.String(), "expired") {
+		t.Fatalf("expected expired status, got %d %s", rrP3.Code, rrP3.Body.String())
+	}
+	state.mu.Lock()
+	state.PendingRemotePairings["req-approved"] = &PendingRemotePairing{ID: "req-approved", Status: "approved", Token: "tok", ExpiresAt: time.Now().Add(time.Minute), DoneCh: make(chan struct{})}
+	state.PendingRemotePairings["req-rejected"] = &PendingRemotePairing{ID: "req-rejected", Status: "rejected", ExpiresAt: time.Now().Add(time.Minute), DoneCh: make(chan struct{})}
+	state.PendingRemotePairings["req-expired"] = &PendingRemotePairing{ID: "req-expired", Status: "pending", ExpiresAt: time.Now().Add(-time.Minute), DoneCh: make(chan struct{})}
+	state.mu.Unlock()
+	for _, rid := range []string{"req-approved", "req-rejected", "req-expired"} {
+		rr := httptest.NewRecorder()
+		rs.handlePairStatus(rr, httptest.NewRequest(http.MethodGet, "/remote/api/pair/status?request_id="+rid, nil))
+		if rr.Code != http.StatusOK {
+			t.Fatalf("pair status %s failed: %d", rid, rr.Code)
+		}
+	}
+
+	srv := NewServer(state)
+	rrSD := httptest.NewRecorder()
+	srv.handleShutdown(rrSD, httptest.NewRequest(http.MethodGet, "/api/shutdown", nil))
+	if rrSD.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405 on GET /api/shutdown")
+	}
+	rrAS1 := httptest.NewRecorder()
+	srv.handleAiderSetup(rrAS1, httptest.NewRequest(http.MethodGet, "/api/aider/setup", nil))
+	if rrAS1.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405 on GET /api/aider/setup")
+	}
+	rrAS2 := httptest.NewRecorder()
+	srv.handleAiderSetup(rrAS2, httptest.NewRequest(http.MethodPost, "/api/aider/setup", strings.NewReader("{bad")))
+	if rrAS2.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 on bad JSON")
+	}
+	rrAS3 := httptest.NewRecorder()
+	srv.handleAiderSetup(rrAS3, httptest.NewRequest(http.MethodPost, "/api/aider/setup", strings.NewReader(`{"action":"unknown"}`)))
+	if rrAS3.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 on unsupported aider action")
+	}
+	rrAU1 := httptest.NewRecorder()
+	srv.handleAiderUndo(rrAU1, httptest.NewRequest(http.MethodGet, "/api/aider/undo", nil))
+	if rrAU1.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405 on GET /api/aider/undo")
+	}
+	rrAU2 := httptest.NewRecorder()
+	srv.handleAiderUndo(rrAU2, httptest.NewRequest(http.MethodPost, "/api/aider/undo", nil))
+	if rrAU2.Code != http.StatusConflict {
+		t.Fatalf("expected 409 when no aider backup exists, got %d", rrAU2.Code)
+	}
+	state.mu.Lock()
+	state.Running = true
+	state.mu.Unlock()
+	rrASRun := httptest.NewRecorder()
+	srv.handleAiderSetup(rrASRun, httptest.NewRequest(http.MethodPost, "/api/aider/setup", strings.NewReader(`{"action":"test"}`)))
+	if rrASRun.Code != http.StatusConflict {
+		t.Fatalf("expected 409 when running")
+	}
+	rrAURun := httptest.NewRecorder()
+	srv.handleAiderUndo(rrAURun, httptest.NewRequest(http.MethodPost, "/api/aider/undo", nil))
+	if rrAURun.Code != http.StatusConflict {
+		t.Fatalf("expected 409 on undo when running")
+	}
+	state.mu.Lock()
+	state.Running = false
+	state.Project = ""
+	state.mu.Unlock()
+	rrAUNoProj := httptest.NewRecorder()
+	srv.handleAiderUndo(rrAUNoProj, httptest.NewRequest(http.MethodPost, "/api/aider/undo", nil))
+	if rrAUNoProj.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 on undo with no project")
+	}
 }
