@@ -3,6 +3,7 @@
 package main
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -719,5 +720,234 @@ func TestCoverageBoost_CIUncoveredCorePaths(t *testing.T) {
 	srv.handleAiderUndo(rrAUNoProj, httptest.NewRequest(http.MethodPost, "/api/aider/undo", nil))
 	if rrAUNoProj.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400 on undo with no project")
+	}
+}
+
+func TestCoverageBoost_CIUncoveredCorePathsPart2(t *testing.T) {
+	ctx := context.Background()
+	proj := t.TempDir()
+	cfg := defaultConfig()
+	cfg.RootProjectDir = filepath.Dir(proj)
+
+	// 1. normalizeZeroCGOLang (all branches) + ParseCSTPureGo Go cognitive complexity (all AST control-flow branches)
+	for _, sample := range []string{"a.go", "a.py", "a.rs", "a.ts", "a.js", "a.c", "a.cpp", "a.cs", "a.java", "a.kt", "a.sql", "unknown.xyz", "python"} {
+		_ = normalizeZeroCGOLang(sample)
+	}
+	complexGo := `package demo
+func Complex(x any, ch chan int, items []int) int {
+	total := 0
+	if len(items) > 0 && x != nil || total == 0 {
+		for i := 0; i < 3; i++ {
+			for _, v := range items {
+				switch v {
+				case 1:
+					total += 1
+				default:
+					total += 2
+				}
+			}
+		}
+	} else {
+		switch t := x.(type) {
+		case int:
+			total += t
+		default:
+			select {
+			case v := <-ch:
+				total += v
+			default:
+			}
+		}
+	}
+	return total
+}
+`
+	res, ok := ParseCSTPureGo("go", complexGo)
+	if !ok || len(res.Symbols) == 0 || res.Metrics.TotalCognitiveComplexity < 5 {
+		t.Fatalf("expected complex Go CST metrics, got ok=%v res=%+v", ok, res)
+	}
+
+	// 2. EgressProxy.resolveAndValidateHost (all branches)
+	ep := &EgressProxy{cfg: EgressProxyConfig{}}
+	if _, _, err := ep.resolveAndValidateHost(ctx, "127.0.0.1"); err == nil {
+		t.Fatalf("expected private IP blocked")
+	}
+	if ip, _, err := ep.resolveAndValidateHost(ctx, "93.184.216.34"); err != nil || ip == nil {
+		t.Fatalf("expected public IP allowed, got err=%v", err)
+	}
+	epErr := &EgressProxy{cfg: EgressProxyConfig{LookupIP: func(context.Context, string) ([]net.IP, error) { return nil, errors.New("dns fail") }}}
+	if _, _, err := epErr.resolveAndValidateHost(ctx, "example.test"); err == nil {
+		t.Fatalf("expected DNS error")
+	}
+	epEmpty := &EgressProxy{cfg: EgressProxyConfig{LookupIP: func(context.Context, string) ([]net.IP, error) { return nil, nil }}}
+	if _, _, err := epEmpty.resolveAndValidateHost(ctx, "example.test"); err == nil {
+		t.Fatalf("expected empty DNS error")
+	}
+	epPriv := &EgressProxy{cfg: EgressProxyConfig{LookupIP: func(context.Context, string) ([]net.IP, error) { return []net.IP{net.ParseIP("10.0.0.5")}, nil }}}
+	if _, _, err := epPriv.resolveAndValidateHost(ctx, "example.test"); err == nil {
+		t.Fatalf("expected private resolved IP blocked")
+	}
+	epPub := &EgressProxy{cfg: EgressProxyConfig{LookupIP: func(context.Context, string) ([]net.IP, error) { return []net.IP{net.ParseIP("93.184.216.34")}, nil }}}
+	if ip, _, err := epPub.resolveAndValidateHost(ctx, "example.test"); err != nil || ip.String() != "93.184.216.34" {
+		t.Fatalf("expected public resolved IP, got %v %v", ip, err)
+	}
+
+	// 3. LlamaCppBackend.Health & Tags (with auth token + error branches)
+	var healthMode string
+	hSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/health" {
+			if healthMode == "ok" {
+				w.WriteHeader(http.StatusOK)
+				return
+			}
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		if r.URL.Path == "/v1/models" {
+			switch healthMode {
+			case "badmodels":
+				w.WriteHeader(http.StatusInternalServerError)
+			case "badjson":
+				w.WriteHeader(http.StatusOK)
+				_, _ = w.Write([]byte("{bad"))
+			default:
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"data":[{"id":"qwen3-14b","created":1700000000}]}`))
+			}
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer hSrv.Close()
+	lb := NewLlamaCppBackend(hSrv.URL, "secret-bearer")
+	healthMode = "ok"
+	if ok, _, err := lb.Health(ctx); !ok || err != nil {
+		t.Fatalf("LlamaCppBackend.Health ok failed: ok=%v err=%v", ok, err)
+	}
+	if models, err := lb.Tags(ctx); err != nil || len(models) != 1 || models[0].Name != "qwen3-14b" {
+		t.Fatalf("LlamaCppBackend.Tags failed: %v %v", models, err)
+	}
+	healthMode = "badmodels"
+	if _, err := lb.Tags(ctx); err == nil {
+		t.Fatalf("expected error on 500 /v1/models")
+	}
+	healthMode = "badjson"
+	if _, err := lb.Tags(ctx); err == nil {
+		t.Fatalf("expected error on bad JSON /v1/models")
+	}
+	lbDown := NewLlamaCppBackend("http://127.0.0.1:1", "tok")
+	lbDown.HTTP = &http.Client{Timeout: 200 * time.Millisecond}
+	_, _, _ = lbDown.Health(ctx)
+
+	// 4. Server.handleProjectQuarantineList & handleProjectQuarantineAction
+	state := NewAppState(cfg, NewOllamaClient())
+	state.Project = proj
+	srv := NewServer(state)
+	rrQL1 := httptest.NewRecorder()
+	srv.handleProjectQuarantineList(rrQL1, httptest.NewRequest(http.MethodPost, "/api/projects/quarantine", nil))
+	if rrQL1.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405")
+	}
+	rrQL2 := httptest.NewRecorder()
+	srv.handleProjectQuarantineList(rrQL2, httptest.NewRequest(http.MethodGet, "/api/projects/quarantine", nil))
+	if rrQL2.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rrQL2.Code)
+	}
+	rrQA1 := httptest.NewRecorder()
+	srv.handleProjectQuarantineAction(rrQA1, httptest.NewRequest(http.MethodGet, "/api/projects/quarantine/action", nil))
+	if rrQA1.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405")
+	}
+	rrQA2 := httptest.NewRecorder()
+	srv.handleProjectQuarantineAction(rrQA2, httptest.NewRequest(http.MethodPost, "/api/projects/quarantine/action", strings.NewReader("{bad")))
+	if rrQA2.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400")
+	}
+	rrQA3 := httptest.NewRecorder()
+	srv.handleProjectQuarantineAction(rrQA3, httptest.NewRequest(http.MethodPost, "/api/projects/quarantine/action", strings.NewReader(`{"action":"restore","id":"../bad"}`)))
+	if rrQA3.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid quarantine id, got %d", rrQA3.Code)
+	}
+	rrQA4 := httptest.NewRecorder()
+	srv.handleProjectQuarantineAction(rrQA4, httptest.NewRequest(http.MethodPost, "/api/projects/quarantine/action", strings.NewReader(`{"action":"drop","id":"valid-id-1234"}`)))
+	if rrQA4.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 on disallowed quarantine action, got %d", rrQA4.Code)
+	}
+	rrQA5 := httptest.NewRecorder()
+	srv.handleProjectQuarantineAction(rrQA5, httptest.NewRequest(http.MethodPost, "/api/projects/quarantine/action", strings.NewReader(`{"action":"restore","id":"missing-id-1234"}`)))
+	if rrQA5.Code != http.StatusConflict {
+		t.Fatalf("expected 409 on missing quarantine id, got %d", rrQA5.Code)
+	}
+
+	// 5. deriveMutationMissionOutcome (all outcome branches)
+	tracker := newAgentMissionBudgetTracker(AgentBudget{ModelCalls: 10, ToolCalls: 10, EstimatedTokenBudget: 1000}, time.Now())
+	if st, _, _ := deriveMutationMissionOutcome(AgentTaskGraph{}, AgentScheduledRun{}, context.Canceled, AgentMissionAccounting{}, tracker, nil, ""); st != AgentMissionCancelled {
+		t.Fatalf("expected canceled, got %s", st)
+	}
+	if st, _, _ := deriveMutationMissionOutcome(AgentTaskGraph{}, AgentScheduledRun{}, errors.New("boom"), AgentMissionAccounting{}, tracker, nil, ""); st != AgentMissionFailed {
+		t.Fatalf("expected failed on runtime err, got %s", st)
+	}
+	if st, _, _ := deriveMutationMissionOutcome(AgentTaskGraph{}, AgentScheduledRun{}, nil, AgentMissionAccounting{}, tracker, nil, "halted"); st != AgentMissionFailed {
+		t.Fatalf("expected failed on replanHaltReason, got %s", st)
+	}
+	gSuperseded := AgentTaskGraph{Tasks: []AgentTask{
+		{ID: "t1", State: AgentTaskFailed},
+		{ID: "t2", State: AgentTaskCancelled, StateReason: "Superseded by repair cycle 1"},
+		{ID: "t3", State: AgentTaskCompleted},
+	}}
+	if st, _, _ := deriveMutationMissionOutcome(gSuperseded, AgentScheduledRun{}, nil, AgentMissionAccounting{}, tracker, []*ReplanRecord{nil, {OriginalTaskID: "t1"}}, ""); st != AgentMissionSucceeded {
+		t.Fatalf("expected succeeded with superseded tasks, got %s", st)
+	}
+	if st, _, _ := deriveMutationMissionOutcome(AgentTaskGraph{Tasks: []AgentTask{{ID: "c1", State: AgentTaskCancelled}}}, AgentScheduledRun{}, nil, AgentMissionAccounting{}, tracker, nil, ""); st != AgentMissionCancelled {
+		t.Fatalf("expected cancelled task outcome, got %s", st)
+	}
+	if st, _, _ := deriveMutationMissionOutcome(AgentTaskGraph{Tasks: []AgentTask{{ID: "b1", State: AgentTaskFailed, Result: AgentResult{Status: AgentResultBudgetExhausted}}}}, AgentScheduledRun{}, nil, AgentMissionAccounting{}, tracker, nil, ""); st != AgentMissionFailed {
+		t.Fatalf("expected budget-exhausted task failure, got %s", st)
+	}
+	if st, _, _ := deriveMutationMissionOutcome(AgentTaskGraph{Tasks: []AgentTask{{ID: "f1", State: AgentTaskBlocked}}}, AgentScheduledRun{}, nil, AgentMissionAccounting{}, tracker, nil, ""); st != AgentMissionFailed {
+		t.Fatalf("expected blocked task failure, got %s", st)
+	}
+	if st, _, _ := deriveMutationMissionOutcome(AgentTaskGraph{}, AgentScheduledRun{}, nil, AgentMissionAccounting{}, tracker, nil, ""); st != AgentMissionFailed {
+		t.Fatalf("expected incomplete mission failure on empty graph, got %s", st)
+	}
+
+	// 6. extractAttachmentText (.docx, .pptx, .xlsx, .zip, .pdf fallback, unknown binary)
+	makeZipBytes := func(entryName, body string) []byte {
+		var buf bytes.Buffer
+		zw := zip.NewWriter(&buf)
+		fw, _ := zw.Create(entryName)
+		_, _ = fw.Write([]byte(body))
+		_ = zw.Close()
+		return buf.Bytes()
+	}
+	if txt, kind := extractAttachmentText(ctx, "doc.docx", "application/octet-stream", makeZipBytes("word/document.xml", "<w:t>Hello Docx</w:t>"), ""); kind != "DOCX-Text" || !strings.Contains(txt, "Hello Docx") {
+		t.Fatalf("docx extract failed: %q %q", kind, txt)
+	}
+	if txt, kind := extractAttachmentText(ctx, "deck.pptx", "application/octet-stream", makeZipBytes("ppt/slides/slide1.xml", "<a:t>Hello Slide</a:t>"), ""); kind != "PPTX-Text" || !strings.Contains(txt, "Hello Slide") {
+		t.Fatalf("pptx extract failed: %q %q", kind, txt)
+	}
+	if txt, kind := extractAttachmentText(ctx, "sheet.xlsx", "application/octet-stream", makeZipBytes("xl/sharedStrings.xml", "<t>Hello Cell</t>"), ""); kind != "XLSX-Text" || !strings.Contains(txt, "Hello Cell") {
+		t.Fatalf("xlsx extract failed: %q %q", kind, txt)
+	}
+	if txt, kind := extractAttachmentText(ctx, "pkg.zip", "application/octet-stream", makeZipBytes("readme.txt", "hi"), ""); kind != "Archivinhalt" || !strings.Contains(txt, "readme.txt") {
+		t.Fatalf("zip extract failed: %q %q", kind, txt)
+	}
+	pdfFake := append([]byte{0x25, 0x50, 0x44, 0x46, 0x00, 0xff}, []byte(strings.Repeat("Printable PDF Content Block ", 6))...)
+	if txt, kind := extractAttachmentText(ctx, "sample.pdf", "application/pdf", pdfFake, filepath.Join(proj, "nonexistent.pdf")); kind == "" || txt == "" {
+		t.Fatalf("pdf fallback extract failed: %q %q", kind, txt)
+	}
+	if txt, kind := extractAttachmentText(ctx, "blob.bin", "application/octet-stream", []byte{0, 1, 2, 255}, ""); txt != "" || kind != "" {
+		t.Fatalf("expected empty extract for unknown binary")
+	}
+
+	// 7. resolveMCPHeaders (github preset + AuthEnv)
+	t.Setenv("TEST_GH_TOKEN_COV", "ghp_cov_12345")
+	hdrs := resolveMCPHeaders(ctx, cfg, proj, MCPServerConfig{
+		Preset:  "github",
+		AuthEnv: "TEST_GH_TOKEN_COV",
+		Headers: map[string]string{"Authorization": "Bearer ${TEST_GH_TOKEN_COV}", "X-Proj": "${PROJECT}"},
+	})
+	if hdrs["Authorization"] != "Bearer ghp_cov_12345" {
+		t.Fatalf("expected resolved github token header, got %#v", hdrs)
 	}
 }
