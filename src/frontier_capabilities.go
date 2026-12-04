@@ -244,6 +244,7 @@ func RunPostEditDiagnostics(ctx context.Context, projectRoot, relPath string) st
 	if cmd.Dir == "" {
 		cmd.Dir = projectRoot
 	}
+	hideCommandWindow(cmd)
 	out, runErr := cmd.CombinedOutput()
 	if runErr == nil {
 		return ""

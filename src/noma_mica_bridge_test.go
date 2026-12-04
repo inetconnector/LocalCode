@@ -159,17 +159,17 @@ func TestEffectiveCompactionContextLengthMatchesLocalOllamaNumCtx(t *testing.T) 
 	localCfg := defaultConfig()
 	localCfg.OllamaURL = "http://127.0.0.1:11434"
 	localCfg.ContextLength = 32768
-	if got := effectiveCompactionContextLength(localCfg); got != 12288 {
-		t.Fatalf("local Ollama compaction context = %d, want 12288", got)
+	if got := effectiveCompactionContextLength(localCfg); got != 32768 {
+		t.Fatalf("local Ollama compaction context = %d, want 32768", got)
 	}
 	defaultLocalCfg := defaultConfig()
 	defaultLocalCfg.OllamaURL = ""
 	defaultLocalCfg.ContextLength = 32768
-	if got := effectiveCompactionContextLength(defaultLocalCfg); got != 12288 {
-		t.Fatalf("default empty OllamaURL compaction context = %d, want 12288", got)
+	if got := effectiveCompactionContextLength(defaultLocalCfg); got != 32768 {
+		t.Fatalf("default empty OllamaURL compaction context = %d, want 32768", got)
 	}
-	if got := postCompactionTokenTarget(localCfg); got >= 8000 {
-		t.Fatalf("local Ollama post-compaction target = %d, want < 8000", got)
+	if got := postCompactionTokenTarget(localCfg); got >= 32768 {
+		t.Fatalf("local Ollama post-compaction target = %d, want < 32768", got)
 	}
 	remoteCfg := localCfg
 	remoteCfg.OllamaURL = "https://computemesh.example.com"

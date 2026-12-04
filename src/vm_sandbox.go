@@ -76,7 +76,9 @@ func discoverVMCapabilities(ctx context.Context, cfg Config) VMCapabilities {
 		if path, err := exec.LookPath(candidate); err == nil {
 			caps.QEMUAvailable = true
 			caps.QEMUPath = path
-			if out, err := exec.CommandContext(ctx, path, "--version").Output(); err == nil {
+			verCmd := exec.CommandContext(ctx, path, "--version")
+			hideCommandWindow(verCmd)
+			if out, err := verCmd.Output(); err == nil {
 				caps.QEMUVersion = strings.TrimSpace(strings.Split(string(out), "\n")[0])
 			}
 			caps.SupportedModes = append(caps.SupportedModes, "qemu-isolated")
@@ -184,6 +186,7 @@ func runVMSandboxTask(ctx context.Context, project string, taskCommand []string,
 		res.Command = append([]string{caps.QEMUPath}, qemuArgs...)
 		cmd := exec.CommandContext(taskCtx, caps.QEMUPath, qemuArgs...)
 		cmd.Dir = project
+		hideCommandWindow(cmd)
 		out, err := cmd.CombinedOutput()
 		res.Duration = time.Since(started)
 		res.Output = string(out)
@@ -211,6 +214,7 @@ func runVMSandboxTask(ctx context.Context, project string, taskCommand []string,
 		res.Command = append([]string{caps.WSLPath}, wslArgs...)
 		cmd := exec.CommandContext(taskCtx, caps.WSLPath, wslArgs...)
 		cmd.Dir = project
+		hideCommandWindow(cmd)
 		out, err := cmd.CombinedOutput()
 		res.Duration = time.Since(started)
 		res.Output = string(out)
@@ -237,6 +241,7 @@ func runVMSandboxTask(ctx context.Context, project string, taskCommand []string,
 		args := taskCommand[1:]
 		cmd := exec.CommandContext(taskCtx, head, args...)
 		cmd.Dir = project
+		hideCommandWindow(cmd)
 		out, err := cmd.CombinedOutput()
 		res.Duration = time.Since(started)
 		res.Output = string(out)

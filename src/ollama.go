@@ -678,14 +678,14 @@ func detectLocalVRAMMB() int {
 func hardwareLocalContextLimit(vramMB int) int {
 	switch {
 	case vramMB <= 0:
-		return 12288
+		return 16384
 	case vramMB < 8192:
 		return 8192
-	case vramMB < 20480:
-		// 8–16 GB GPUs: cap at 12288 so 14B Q4 + Flash Attention + Q8_0 KV cache
-		// fits 100% in dedicated VRAM without WDDM shared-memory PCIe paging.
-		return 12288
+	case vramMB < 14336:
+		// 8–12 GB GPUs: 16384 tokens with Flash Attention + Q8_0 KV cache
+		return 16384
 	default:
+		// 16 GB+ GPUs (e.g. RTX 3080 16GB): 32768 tokens with Flash Attention + Q8_0 KV cache
 		return 32768
 	}
 }

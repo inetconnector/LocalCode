@@ -29,7 +29,11 @@ func TestMobileRemoteAllInteractiveControlsAreWired(t *testing.T) {
 		`$('#createFolderBtn').onclick=createFolder`,
 		`$('#deleteProjectBtn').onclick=deleteSelectedProject`,
 		`$('#trashBtn').onclick=()=>showView('trash')`,
-		`$('#playStoreBtn').onclick=playStoreBuild`,
+		`'/remote/api/project-runners?project='`,
+		`async function openLivePreview(`,
+		`async function runVerifyRuntime(`,
+		`function renderWorkspaceFiles()`,
+		`function renderTerminal()`,
 		`host.querySelectorAll('[data-manage-project]').forEach(b=>b.onclick=()=>`,
 		`host.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restoreTrashProject(b.dataset.restore))`,
 		`host.querySelectorAll('[data-purge]').forEach(b=>b.onclick=()=>purgeTrashProject(b.dataset.purge,b.dataset.name))`,
@@ -95,8 +99,11 @@ func TestMobileRemoteStartsOnNewTaskTab(t *testing.T) {
 	for _, required := range []string{
 		`<div id="newView" class="view"></div>`,
 		`<div id="tasksView" class="view hidden"></div>`,
+		`<div id="previewView" class="view hidden"></div>`,
+		`<div id="filesView" class="view hidden"></div>`,
+		`<div id="terminalView" class="view hidden"></div>`,
 		`view:'new'`,
-		`const viewOrder=['new','tasks','projects','trash','review']`,
+		`const viewOrder=['new','tasks','review','preview','files','terminal','projects','trash']`,
 	} {
 		if !strings.Contains(page, required) {
 			t.Fatalf("mobile Remote new-task startup contract missing %q", required)
@@ -462,5 +469,74 @@ func TestMobileRemoteUnifiedPushRegistrationContract(t *testing.T) {
 		if !strings.Contains(page, required) {
 			t.Fatalf("mobile remote.html Wave 11 UnifiedPush contract missing %q", required)
 		}
+	}
+}
+
+func TestMobileRemoteApprovalScrollableMinimizableAndResilienceContract(t *testing.T) {
+	remoteBytes, err := os.ReadFile(filepath.Join("static", "remote.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(remoteBytes)
+
+	// 1. Only a single .approval-modal CSS definition exists (no conflicting duplicates)
+	if cnt := strings.Count(page, ".approval-modal{"); cnt != 1 {
+		t.Fatalf("expected exactly 1 .approval-modal CSS block, found %d", cnt)
+	}
+
+	// 2. Bounded viewport height, scrollable preview, minimize pill, safe stopSpeaking alias,
+	//    approve error/in-flight guard, render signature guard, and runtime error recovery banner
+	for _, required := range []string{
+		`.approval-preview-scroll{`,
+		`max-height:46dvh`,
+		`id="approvalMinimizedPill"`,
+		`id="runtimeErrorBanner"`,
+		`function stopSpeaking(){stopSpeech()}`,
+		`function minimizeApprovalModal()`,
+		`function restoreApprovalModal()`,
+		`function computeEventsSignature(`,
+		`window.expandTruncatedDiff=`,
+		`state.approvingInFlight`,
+		`state.refreshInFlight`,
+		`window.addEventListener('error'`,
+		`window.addEventListener('unhandledrejection'`,
+		`approval_minimized_pill:'⚠ Genehmigung offen · Tippen zum Öffnen'`,
+		`approval_minimized_pill:'⚠ Approval pending · Tap to open'`,
+		`diff_truncated_show_all:'Alle {total} Zeilen anzeigen ({hidden} ausgeblendet)'`,
+		`diff_truncated_show_all:'Show all {total} lines ({hidden} hidden)'`,
+		`encodeURIComponent(ev.message).replace(/'/g,'%27')`,
+	} {
+		if !strings.Contains(page, required) {
+			t.Fatalf("mobile remote.html resilience/approval contract missing %q", required)
+		}
+	}
+
+	// 3. Android shell resilience: LOAD_NO_CACHE, IME insets, native recoveryBar watchdog,
+	//    back timeout, adjustResize, and strict fail-closed TLS/SHA-256 on LAN APK update
+	javaBytes, err := os.ReadFile(filepath.Join("..", "android", "app", "src", "main", "java", "com", "inetconnector", "localcode", "MainActivity.java"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	java := string(javaBytes)
+	for _, required := range []string{
+		`WebSettings.LOAD_NO_CACHE`,
+		`WindowInsets.Type.ime()`,
+		`showRecoveryBar(`,
+		`hideRecoveryBar()`,
+		`backEvaluationPending`,
+		`Missing pinned TLS fingerprint for LAN APK update`,
+		`Missing verified SHA-256 digest for APK update (fail-closed)`,
+	} {
+		if !strings.Contains(java, required) {
+			t.Fatalf("MainActivity.java resilience/security contract missing %q", required)
+		}
+	}
+
+	manifestBytes, err := os.ReadFile(filepath.Join("..", "android", "app", "src", "main", "AndroidManifest.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(manifestBytes), `android:windowSoftInputMode="adjustResize"`) {
+		t.Fatal("AndroidManifest.xml must declare windowSoftInputMode=adjustResize")
 	}
 }

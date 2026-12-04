@@ -331,7 +331,12 @@ func handleDesktopMissionRecoverySnapshot(w http.ResponseWriter, r *http.Request
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	snapshot, err := inspect(strings.TrimSpace(r.URL.Query().Get("run_id")))
+	q := r.URL.Query()
+	lookupID := strings.TrimSpace(q.Get("run_id"))
+	if lookupID == "" {
+		lookupID = strings.TrimSpace(q.Get("mission_id"))
+	}
+	snapshot, err := inspect(lookupID)
 	if errors.Is(err, errDesktopMissionRecoveryNotFound) {
 		w.WriteHeader(http.StatusNoContent)
 		return

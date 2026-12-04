@@ -3,16 +3,19 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -155,18 +158,99 @@ func readProjectFile(root, path string) (string, error) {
 	return truncateText(string(data), 100000), nil
 }
 
+// readProjectFileRange reads a file with exact 1-based line numbers and optional [startLine, endLine] pagination.
+func readProjectFileRange(root, path string, startLine, endLine int, withLineNumbers bool) (string, error) {
+	full, err := ensureWithinRoot(root, path)
+	if err != nil {
+		return "", err
+	}
+	info, err := os.Stat(full)
+	if err != nil {
+		return "", err
+	}
+	if info.IsDir() {
+		return "", fmt.Errorf("path is a directory: %s", path)
+	}
+	if info.Size() > 4*1024*1024 {
+		return "", fmt.Errorf("file too large (%d bytes): %s", info.Size(), path)
+	}
+	data, err := os.ReadFile(full)
+	if err != nil {
+		return "", err
+	}
+	if !isProbablyText(data) {
+		return "", fmt.Errorf("binary or non-UTF-8 file: %s", path)
+	}
+	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+	total := len(lines)
+	if startLine <= 0 && endLine <= 0 && !withLineNumbers {
+		return truncateText(string(data), 100000), nil
+	}
+	s := startLine
+	if s < 1 {
+		s = 1
+	}
+	e := endLine
+	if e <= 0 || e > total {
+		e = total
+	}
+	if s > total {
+		return fmt.Sprintf("# %s (total lines: %d; requested start_line=%d beyond EOF)\n", filepath.ToSlash(path), total, s), nil
+	}
+	if e < s {
+		e = s
+	}
+	// Cap huge single reads to 500 lines when paginated so context stays crisp
+	if (startLine > 0 || endLine > 0) && (e-s+1) > 500 {
+		e = s + 499
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, "# %s (lines %d-%d of %d)\n", filepath.ToSlash(path), s, e, total)
+	for i := s; i <= e; i++ {
+		if withLineNumbers {
+			fmt.Fprintf(&out, "%d: %s\n", i, lines[i-1])
+		} else {
+			out.WriteString(lines[i-1])
+			out.WriteByte('\n')
+		}
+	}
+	if e < total {
+		fmt.Fprintf(&out, "# ... (%d more lines; call read_file with start_line=%d, end_line=%d)\n", total-e, e+1, min(total, e+250))
+	}
+	return truncateText(out.String(), 100000), nil
+}
+
 func searchProject(root, query, sub string, maxHits int) (string, error) {
+	return searchProjectAdvanced(root, query, sub, maxHits, false, "", 0)
+}
+
+// searchProjectAdvanced supports regex, file glob filtering, and +/- context lines while skipping binary/ignored dirs.
+func searchProjectAdvanced(root, query, sub string, maxHits int, useRegex bool, globFilter string, contextLines int) (string, error) {
 	if strings.TrimSpace(query) == "" {
 		return "", errors.New("search query is empty")
 	}
 	if maxHits <= 0 {
 		maxHits = 100
 	}
+	if contextLines < 0 {
+		contextLines = 0
+	}
+	if contextLines > 5 {
+		contextLines = 5
+	}
 	start, err := ensureWithinRoot(root, sub)
 	if err != nil {
 		return "", err
 	}
+	var rx *regexp.Regexp
 	q := strings.ToLower(query)
+	if useRegex {
+		rx, err = regexp.Compile("(?i)" + query)
+		if err != nil {
+			return "", fmt.Errorf("invalid search regex %q: %w", query, err)
+		}
+	}
+	globPattern := strings.TrimSpace(globFilter)
 	hits := 0
 	var out strings.Builder
 	err = filepath.WalkDir(start, func(path string, d os.DirEntry, walkErr error) error {
@@ -182,31 +266,60 @@ func searchProject(root, query, sub string, maxHits int) (string, error) {
 		if ignoredExt[strings.ToLower(filepath.Ext(path))] {
 			return nil
 		}
+		rel, _ := filepath.Rel(root, path)
+		relSlash := filepath.ToSlash(rel)
+		if globPattern != "" {
+			matchBase, _ := filepath.Match(globPattern, filepath.Base(path))
+			matchRel, _ := filepath.Match(globPattern, relSlash)
+			if !matchBase && !matchRel {
+				return nil
+			}
+		}
 		info, err := d.Info()
 		if err != nil || info.Size() > 1024*1024 {
 			return nil
 		}
-		f, err := os.Open(path)
-		if err != nil {
+		raw, err := os.ReadFile(path)
+		if err != nil || !isProbablyText(raw) {
 			return nil
 		}
-		scanner := bufio.NewScanner(f)
-		scanner.Buffer(make([]byte, 64*1024), 1024*1024)
-		lineNo := 0
-		for scanner.Scan() {
-			lineNo++
-			line := scanner.Text()
-			if strings.Contains(strings.ToLower(line), q) {
-				rel, _ := filepath.Rel(root, path)
-				fmt.Fprintf(&out, "%s:%d: %s\n", filepath.ToSlash(rel), lineNo, truncateText(strings.TrimSpace(line), 500))
-				hits++
-				if hits >= maxHits {
-					_ = f.Close()
-					return io.EOF
+		lines := strings.Split(strings.ReplaceAll(string(raw), "\r\n", "\n"), "\n")
+		for idx, line := range lines {
+			matched := false
+			if rx != nil {
+				matched = rx.MatchString(line)
+			} else {
+				matched = strings.Contains(strings.ToLower(line), q)
+			}
+			if !matched {
+				continue
+			}
+			lineNo := idx + 1
+			if contextLines > 0 {
+				lo := idx - contextLines
+				if lo < 0 {
+					lo = 0
 				}
+				hi := idx + contextLines
+				if hi >= len(lines) {
+					hi = len(lines) - 1
+				}
+				fmt.Fprintf(&out, "%s:%d\n", relSlash, lineNo)
+				for j := lo; j <= hi; j++ {
+					sep := ":"
+					if j == idx {
+						sep = ">"
+					}
+					fmt.Fprintf(&out, "  %d%s %s\n", j+1, sep, truncateText(lines[j], 300))
+				}
+			} else {
+				fmt.Fprintf(&out, "%s:%d: %s\n", relSlash, lineNo, truncateText(strings.TrimSpace(line), 500))
+			}
+			hits++
+			if hits >= maxHits {
+				return io.EOF
 			}
 		}
-		_ = f.Close()
 		return nil
 	})
 	if err != nil && !errors.Is(err, io.EOF) {
@@ -217,6 +330,66 @@ func searchProject(root, query, sub string, maxHits int) (string, error) {
 	}
 	if hits >= maxHits {
 		out.WriteString("...[hit limit reached]\n")
+	}
+	return out.String(), nil
+}
+
+var genericOutlineDeclRx = regexp.MustCompile(`^\s*(?:export\s+)?(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:def|class|func|fn|struct|interface|enum|trait|type|function)\s+([A-Za-z0-9_<>()*\s,.:-]{1,100})`)
+
+// outlineProjectFile returns a compact, line-numbered structural symbol outline for fast orientation.
+func outlineProjectFile(root, path string) (string, error) {
+	full, err := ensureWithinRoot(root, path)
+	if err != nil {
+		return "", err
+	}
+	data, err := os.ReadFile(full)
+	if err != nil {
+		return "", err
+	}
+	if !isProbablyText(data) {
+		return "", fmt.Errorf("binary or non-UTF-8 file: %s", path)
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, "# Symbol Outline: %s\n", filepath.ToSlash(path))
+	if strings.EqualFold(filepath.Ext(full), ".go") {
+		fset := token.NewFileSet()
+		f, parseErr := parser.ParseFile(fset, full, data, 0)
+		if parseErr == nil {
+			for _, decl := range f.Decls {
+				switch d := decl.(type) {
+				case *ast.FuncDecl:
+					pos := fset.Position(d.Pos())
+					recv := ""
+					if d.Recv != nil && len(d.Recv.List) > 0 {
+						recv = "(method) "
+					}
+					fmt.Fprintf(&out, "L%d: func %s%s\n", pos.Line, recv, d.Name.Name)
+				case *ast.GenDecl:
+					for _, spec := range d.Specs {
+						if ts, ok := spec.(*ast.TypeSpec); ok {
+							pos := fset.Position(ts.Pos())
+							fmt.Fprintf(&out, "L%d: type %s\n", pos.Line, ts.Name.Name)
+						}
+					}
+				}
+			}
+			return truncateText(out.String(), 24000), nil
+		}
+	}
+	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+	count := 0
+	for idx, ln := range lines {
+		if genericOutlineDeclRx.MatchString(ln) {
+			fmt.Fprintf(&out, "L%d: %s\n", idx+1, truncateText(strings.TrimSpace(ln), 140))
+			count++
+			if count >= 250 {
+				out.WriteString("...[outline truncated]\n")
+				break
+			}
+		}
+	}
+	if count == 0 {
+		out.WriteString("(no top-level declarations matched)\n")
 	}
 	return out.String(), nil
 }

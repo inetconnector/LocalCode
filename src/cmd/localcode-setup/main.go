@@ -89,6 +89,17 @@ func copyFile(src, dst string) error {
 	return err
 }
 
+func hideSetupCommandWindow(cmd *exec.Cmd) {
+	if cmd == nil {
+		return
+	}
+	if cmd.SysProcAttr == nil {
+		cmd.SysProcAttr = &syscall.SysProcAttr{}
+	}
+	cmd.SysProcAttr.HideWindow = true
+	cmd.SysProcAttr.CreationFlags |= 0x08000000
+}
+
 func runPowerShell(script string) error {
 	if runtime.GOOS != "windows" {
 		return nil
@@ -96,6 +107,7 @@ func runPowerShell(script string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script)
+	hideSetupCommandWindow(cmd)
 	return cmd.Run()
 }
 
@@ -381,7 +393,9 @@ if (Test-Path $dir) {
 }
 `, strings.ReplaceAll(installDir, "'", "''"))
 
-	_ = exec.Command("powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", psScript).Start()
+	cleanupCmd := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", psScript)
+	hideSetupCommandWindow(cleanupCmd)
+	_ = cleanupCmd.Start()
 
 	if !silent {
 		showMsgBox(

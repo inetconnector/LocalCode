@@ -91,13 +91,17 @@ func (s *Server) handleChatRunsSSE(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req struct {
-		Schema    string `json:"schema"`
-		Prompt    string `json:"prompt"`
-		Message   string `json:"message"`
-		TurnID    string `json:"turn_id"`
-		SessionID string `json:"session_id"`
-		Project   string `json:"project"`
-		Model     string `json:"model"`
+		Schema        string   `json:"schema"`
+		Prompt        string   `json:"prompt"`
+		Message       string   `json:"message"`
+		TurnID        string   `json:"turn_id"`
+		SessionID     string   `json:"session_id"`
+		ThreadID      string   `json:"thread_id"`
+		Project       string   `json:"project"`
+		WorkspaceRoot string   `json:"workspace_root"`
+		Model         string   `json:"model"`
+		TaskMode      string   `json:"task_mode"`
+		ActiveFiles   []string `json:"active_files"`
 	}
 	if err := readJSON(io.LimitReader(r.Body, 256*1024), &req); err != nil {
 		http.Error(w, "invalid JSON request: "+err.Error(), http.StatusBadRequest)
@@ -111,8 +115,23 @@ func (s *Server) handleChatRunsSSE(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "prompt or message is required", http.StatusBadRequest)
 		return
 	}
+	if len(req.ActiveFiles) > 0 {
+		var cleanFiles []string
+		for _, f := range req.ActiveFiles {
+			if s := strings.TrimSpace(f); s != "" {
+				cleanFiles = append(cleanFiles, s)
+			}
+		}
+		if len(cleanFiles) > 0 {
+			prompt = fmt.Sprintf("[Active Workspace Files: %s]\n\n%s", strings.Join(cleanFiles, ", "), prompt)
+		}
+	}
 
-	project := resolveProjectForRun(s.state, req.Project)
+	reqProject := strings.TrimSpace(req.WorkspaceRoot)
+	if reqProject == "" {
+		reqProject = strings.TrimSpace(req.Project)
+	}
+	project := resolveProjectForRun(s.state, reqProject)
 	if project == "" {
 		http.Error(w, "no valid workspace-contained project directory configured", http.StatusBadRequest)
 		return
@@ -122,11 +141,18 @@ func (s *Server) handleChatRunsSSE(w http.ResponseWriter, r *http.Request) {
 	if turnID == "" {
 		turnID = "turn-" + newID()
 	}
+	reqThreadID := strings.TrimSpace(req.ThreadID)
+	if reqThreadID == "" {
+		sess := strings.TrimSpace(req.SessionID)
+		if sess != "" && sess != "studio-default" {
+			reqThreadID = sess
+		}
+	}
 
 	ch := s.state.Subscribe()
 	defer s.state.Unsubscribe(ch)
 
-	if err := s.state.StartAgentForThread(prompt, strings.TrimSpace(req.Model), nil, project, ""); err != nil {
+	if err := s.state.StartAgentForThread(prompt, strings.TrimSpace(req.Model), nil, project, reqThreadID); err != nil {
 		status := http.StatusConflict
 		if errors.Is(err, ErrBackendPreflightFailed) {
 			status = http.StatusServiceUnavailable

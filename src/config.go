@@ -91,6 +91,16 @@ func defaultMCPServers() []MCPServerConfig {
 			Enabled: false, Transport: "stdio", Preset: "exactscene", Command: "python", Args: []string{"-m", "exactscene.mcp_server"},
 			Env: map[string]string{"PYTHONIOENCODING": "utf-8"}, TimeoutSec: 120,
 		},
+		{
+			Name: "agentos_coding", DisplayName: "AgentOS Coding & Verification", Description: "Generischer AgentOS MCP-Server für Repository-Indexing, Symbol-Graph-Kontext, Patch-Risikoanalyse und SHA-256 Verifikationsnachweise.",
+			Enabled: false, Transport: "stdio", Preset: "agentos_coding", Command: "python", Args: []string{"-m", "agentos.coding.mcp_server"},
+			Env: map[string]string{"PYTHONIOENCODING": "utf-8"}, ProjectScoped: true, TimeoutSec: 120,
+		},
+		{
+			Name: "nomamica", DisplayName: "NomaMica Air-Gapped MCP", Description: "Air-Gapped NomaMica MCP-Server für deklarative NMKP-Wissenspakete, Beweisgraphen, SMT-Konsistenz und Verifikations-Audit.",
+			Enabled: false, Transport: "stdio", Preset: "nomamica", Command: "python", Args: []string{"-m", "agentos.coding.mcp_server"},
+			Env: map[string]string{"PYTHONIOENCODING": "utf-8", "NOMAMICA_MCP_PROFILE": "airgapped"}, TimeoutSec: 120,
+		},
 	}
 }
 
@@ -595,6 +605,7 @@ func normalizeConfig(cfg Config) Config {
 		cfg.ApprovalRules = []ApprovalRule{}
 	}
 	cfg.ApprovalRules = normalizeApprovalRules(cfg.ApprovalRules)
+	cfg.AutoApproveProjects = normalizeAutoApproveProjects(cfg.AutoApproveProjects)
 	cfg.MCPServers = mergeDefaultMCPServers(cfg.MCPServers)
 	for index := range cfg.MCPServers {
 		server := &cfg.MCPServers[index]

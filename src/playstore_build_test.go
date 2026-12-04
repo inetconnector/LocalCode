@@ -58,15 +58,22 @@ func TestMobileRemoteContainsSafeProjectAndPlayStoreControls(t *testing.T) {
 		"action:'delete_empty'",
 		"action:'delete_recursive'",
 		"preview.confirmation",
-		"bundleRelease (.aab)",
-		"Niemals automatisch zum Play Store hochladen",
-		"Never upload to Google Play",
+		"/remote/api/project-runners",
+		"/remote/api/preview-ticket",
+		"/remote/api/verify-runtime",
 	} {
 		if !strings.Contains(text, required) {
-			t.Fatalf("mobile remote project/release control missing: %s", required)
+			t.Fatalf("mobile remote generic project/runner control missing: %s", required)
 		}
 	}
-	if strings.Contains(text, `data-decision="global"`) {
-		t.Fatal("mobile UI must not expose global approval persistence")
+	for _, forbidden := range []string{
+		"playStoreBtn",
+		"Play-Store-Build",
+		"playStoreBuild",
+		`data-decision="global"`,
+	} {
+		if strings.Contains(text, forbidden) {
+			t.Fatalf("mobile UI must stay 100%% generic and safe; forbidden token found: %s", forbidden)
+		}
 	}
 }

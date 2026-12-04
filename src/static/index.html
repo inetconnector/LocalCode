@@ -191,20 +191,45 @@ body.has-approval .composer-zone{padding-bottom:120px}body.has-approval .setting
 .browser-goal-box{background:#090b0f;border:1px solid var(--border);border-radius:7px;padding:6px 9px;font-size:11.5px;color:#cbd5e1;margin:6px 0;line-height:1.45;word-break:break-word}
 .browser-status-row{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8b95a5;margin-top:6px}
 .status-check{color:#34d399;font-weight:600}
-.files-changed-card{background:#11141c;border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin:12px 0 6px 34px}
-.files-changed-header{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:550;color:#e6ebf2;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:8px}
-.files-changed-list{display:grid;gap:5px}
-.changed-file-accordion{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .14s}
-.changed-file-accordion[open]{border-color:var(--border2);background:rgba(255,255,255,0.03)}
-.changed-file-item{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:6px 10px;cursor:pointer;list-style:none;user-select:none;transition:background .12s}
+.files-changed-card{background:#111318;border:1px solid rgba(255,255,255,0.1);border-radius:12px;margin:12px 0 8px 34px;overflow:hidden}
+.files-changed-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;font-size:13px;font-weight:500;color:#d4d8e2;cursor:pointer;list-style:none;user-select:none;border-bottom:1px solid rgba(255,255,255,0.07)}
+.files-changed-header::-webkit-details-marker{display:none}
+.files-changed-card:not([open]) > .files-changed-header{border-bottom:0}
+.files-changed-header-left{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.files-changed-totals{display:inline-flex;align-items:center;gap:4px;font-family:var(--code-font);font-size:12.5px;font-weight:600}
+.files-changed-caret{display:inline-block;color:#8b95a5;font-size:12px;transition:transform .16s ease;margin-left:2px}
+.files-changed-card:not([open]) .files-changed-caret{transform:rotate(-90deg)}
+.files-changed-review-btn{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.04);color:#e6ebf2;font-size:12px;font-weight:550;cursor:pointer;flex-shrink:0;transition:background .14s,border-color .14s}
+.files-changed-review-btn:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.28)}
+.files-changed-review-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.files-changed-list{display:flex;flex-direction:column;padding:6px 8px 8px;gap:2px}
+.changed-file-accordion{border-radius:8px;overflow:hidden;border:1px solid transparent;transition:border-color .14s,background .14s}
+.changed-file-accordion[open]{border-color:rgba(255,255,255,0.09);background:rgba(255,255,255,0.025);margin:3px 0}
+.changed-file-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 8px;cursor:pointer;list-style:none;user-select:none;border-radius:7px;transition:background .12s}
 .changed-file-item::-webkit-details-marker{display:none}
-.changed-file-item:hover{background:rgba(255,255,255,0.045)}
-.changed-file-chevron{display:inline-block;color:#647082;font-size:13px;transition:transform .16s ease;flex-shrink:0}
-.changed-file-accordion[open] > .changed-file-item .changed-file-chevron{transform:rotate(90deg);color:#94a3b8}
-.changed-file-body{border-top:1px solid var(--border);padding:8px 10px;background:#0a0c11;max-height:420px;overflow:auto}
+.changed-file-item:hover{background:rgba(255,255,255,0.05)}
+.file-lang-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:18px;padding:0 3px;border-radius:4px;font:700 10px/1 var(--code-font);letter-spacing:-0.02em;flex-shrink:0;text-transform:uppercase}
+.file-lang-badge.lang-go{color:#22d3ee;background:rgba(34,211,238,0.12)}
+.file-lang-badge.lang-md{color:#60a5fa;background:rgba(96,165,250,0.14)}
+.file-lang-badge.lang-js{color:#facc15;background:rgba(250,204,21,0.14)}
+.file-lang-badge.lang-ts{color:#38bdf8;background:rgba(56,189,248,0.14)}
+.file-lang-badge.lang-py{color:#34d399;background:rgba(52,211,153,0.14)}
+.file-lang-badge.lang-rs{color:#fb923c;background:rgba(251,146,60,0.14)}
+.file-lang-badge.lang-cs{color:#c084fc;background:rgba(192,132,252,0.14)}
+.file-lang-badge.lang-java{color:#fb7185;background:rgba(251,113,133,0.14)}
+.file-lang-badge.lang-html{color:#f97316;background:rgba(249,115,22,0.14)}
+.file-lang-badge.lang-css{color:#38bdf8;background:rgba(56,189,248,0.14)}
+.file-lang-badge.lang-json{color:#a3e635;background:rgba(163,230,53,0.14)}
+.file-lang-badge.lang-sql{color:#f472b6;background:rgba(244,114,182,0.14)}
+.file-lang-badge.lang-ps{color:#818cf8;background:rgba(129,140,248,0.14)}
+.file-lang-badge.lang-generic{color:#94a3b8;background:rgba(148,163,184,0.14)}
+.changed-file-body{border-top:1px solid rgba(255,255,255,0.07);padding:8px 10px;background:#0a0c11;max-height:420px;overflow:auto}
 .changed-file-body .diff-box{border:0;background:transparent;padding:2px 0}
-.changed-file-name{font-weight:550;color:#e6ebf2;font-family:var(--code-font);font-size:11.5px}
-.changed-file-path{font-size:10.5px;color:#647082;font-family:var(--code-font);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.changed-file-name{font-weight:500;color:#e6ebf2;font-family:var(--ui-font);font-size:13px;white-space:nowrap;flex-shrink:0}
+.changed-file-path{font-size:12px;color:#7d8796;font-family:var(--ui-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.changed-file-stats{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-family:var(--code-font);font-size:12.5px;font-weight:600;flex-shrink:0;white-space:nowrap}
+.stat-add{color:#4ade80}
+.stat-del{color:#f87171}
 .diff-box{background:#090b0f;border:1px solid var(--border);border-radius:8px;padding:6px 0;font:11.5px/1.5 var(--code-font);overflow-x:auto}
 .diff-line{display:flex;padding:1px 10px;white-space:pre-wrap;word-break:break-word}
 .diff-add{background:rgba(34,197,94,0.12);color:#6ee7b7}
@@ -245,6 +270,27 @@ body.has-approval .composer-zone{padding-bottom:120px}body.has-approval .setting
 .md-rendered a:hover{text-decoration:underline}
 .diff-truncate-note{padding:6px 10px;background:#10141e;border-top:1px solid var(--border);font-size:11px;color:#8b95a5;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .diff-expand-btn{background:rgba(59,130,246,0.14);border:1px solid rgba(96,165,250,0.3);color:#93c5fd;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:500;cursor:pointer}
+@keyframes agDotPulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+.ag-progress-wrap{margin:12px 0 8px;display:flex;flex-direction:column;gap:8px}
+.ag-checklist-card{background:#111318;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 15px;display:flex;flex-direction:column;gap:7px}
+.ag-step-row{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.4;color:#9aa3b2}
+.ag-step-row.is-active{color:#f3f4f6;font-weight:600}
+.ag-step-row.is-done{color:#cbd5e1}
+.ag-step-row.is-failed{color:#fca5a5}
+.ag-step-icon{width:16px;text-align:center;flex-shrink:0;font-size:13px;line-height:1}
+.ag-step-row.is-active .ag-step-icon{color:#e2e8f0;animation:agDotPulse 1.4s ease-in-out infinite}
+.ag-step-row.is-done .ag-step-icon{color:#22c55e;font-weight:700}
+.ag-step-row.is-failed .ag-step-icon{color:#ef4444;font-weight:700}
+.ag-activity-row{display:flex;align-items:center;gap:6px;background:none;border:none;padding:2px 2px;color:#8b95a5;font-size:12.5px;text-align:left;cursor:pointer;width:fit-content;max-width:100%}
+.ag-activity-row:hover{color:#e2e8f0}
+.ag-activity-chevron{opacity:.7;font-size:13px}
+.ag-focus-line{font-size:12.5px;color:#9ca3af;padding-left:2px;line-height:1.45}
+.overview-rail{display:flex;flex-direction:column;gap:2px;padding:10px 10px 8px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.015)}
+.overview-rail-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 9px;border-radius:8px;border:none;background:transparent;color:#9ca3af;font-size:12.5px;font-weight:500;cursor:pointer;text-align:left;transition:background .12s,color .12s}
+.overview-rail-btn:hover{background:rgba(255,255,255,0.05);color:#f3f4f6}
+.overview-rail-btn.active{background:rgba(255,255,255,0.08);color:#ffffff;font-weight:600}
+.overview-rail-left{display:flex;align-items:center;gap:8px;min-width:0}
+.overview-rail-badge{font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,0.09);color:#d1d5db}
 </style>
 </head>
 <body>
@@ -342,6 +388,15 @@ body.has-approval .composer-zone{padding-bottom:120px}body.has-approval .setting
 
     <div id="rightSplitter" class="splitter-v" aria-label="Ausgabenbereich vergrößern"></div>
     <aside id="rightPane" class="rightbar">
+      <nav id="overviewRail" class="overview-rail" aria-label="Workspace Overview">
+        <button class="overview-rail-btn" data-rail="overview" type="button"><span class="overview-rail-left"><span>◎</span><span>Übersicht</span></span></button>
+        <button class="overview-rail-btn active" data-rail="outputs" type="button"><span class="overview-rail-left"><span>▤</span><span>Review</span></span></button>
+        <button class="overview-rail-btn" data-rail="files" type="button"><span class="overview-rail-left"><span>❐</span><span>Dateien</span></span><span id="railFilesBadge" class="overview-rail-badge hidden">0</span></button>
+        <button class="overview-rail-btn" data-rail="terminal" type="button"><span class="overview-rail-left"><span>›_</span><span>Terminal</span></span></button>
+        <button class="overview-rail-btn" data-rail="plugins" type="button"><span class="overview-rail-left"><span>⌘</span><span>Plugins</span></span><span id="railPluginsBadge" class="overview-rail-badge hidden">0</span></button>
+        <button class="overview-rail-btn" data-rail="subagents" type="button"><span class="overview-rail-left"><span>◈</span><span>Subagents</span></span><span id="railSubagentsBadge" class="overview-rail-badge">0</span></button>
+        <button class="overview-rail-btn" data-rail="tasks" type="button"><span class="overview-rail-left"><span>◷</span><span>Hintergrundaufgaben</span></span><span id="railTasksBadge" class="overview-rail-badge hidden">0</span></button>
+      </nav>
       <div class="right-tabs"><button class="right-tab active" data-tab="outputs">Ausgaben</button><button class="right-tab" data-tab="sources">Quellen</button></div><div id="rightBody" class="right-body"></div>
     </aside>
   </div>
@@ -578,7 +633,7 @@ body.has-approval .composer-zone{padding-bottom:120px}body.has-approval .setting
   <div id="pet" class="pet hidden" title="Lokaler Statusbegleiter">LC</div>
   <section id="approvalDock" class="approval-dock hidden" role="dialog" aria-modal="false" aria-live="assertive" aria-label="Genehmigung erforderlich">
     <div class="approval-dock-copy"><div class="approval-dock-kicker">Dringende Entscheidung</div><div id="approvalDockMessage" class="approval-dock-message"></div><div id="approvalDockMeta" class="approval-dock-meta"></div><pre id="approvalDockPreview" class="approval-dock-preview hidden"></pre></div>
-    <div class="approval-dock-actions"><button id="approvalRejectBtn" class="reject">Ablehnen</button><button id="approvalApproveBtn" class="approve">Einmal zulassen</button><button id="approvalAlwaysBtn" class="always">Immer für dieses Projekt zulassen</button><button id="approvalGlobalBtn" class="always">Immer global zulassen</button></div>
+    <div class="approval-dock-actions"><button id="approvalRejectBtn" class="reject">Ablehnen</button><button id="approvalApproveBtn" class="approve">Einmal zulassen</button><button id="approvalAlwaysBtn" class="always">Immer für dieses Projekt zulassen</button><button id="approvalProjectAllBtn" class="always">Projekt immer genehmigen</button><button id="approvalGlobalBtn" class="always">Immer global zulassen</button></div>
   </section>
   <div id="rootModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rootModalTitle">
     <div class="modal-card"><div id="rootModalTitle" class="modal-title">Projektordner verwalten</div><div class="modal-help">Pfad manuell eingeben oder den Windows-Ordnerdialog öffnen.</div><input id="rootModalInput" class="modal-input" type="text" autocomplete="off" spellcheck="false"><div id="rootModalStatus" class="modal-status"></div><div class="modal-actions"><button id="rootModalCancel" class="action-btn">Abbrechen</button><button id="rootModalBrowse" class="action-btn">Windows-Ordnerdialog</button><button id="rootModalApply" class="approve">Pfad anwenden</button></div></div>
@@ -661,7 +716,7 @@ function toggleFolderExpanded(path,forceOpen=null){
 }
 async function loadProjects(){const d=await api('/api/projects');state.projects=(d.projects||[]).map(p=>typeof p==='string'?{path:p,name:p.split(/[\\/]/).pop(),pinned:false}:p);state.projectMeta=Object.fromEntries(state.projects.map(p=>[p.path,p]));state.hiddenProjects=(d.hidden_projects||[]).map(p=>typeof p==='string'?{path:p,name:p.split(/[\\/]/).pop(),pinned:false}:p);state.folderSubdirs={};const curLow=String(state.project||'').toLowerCase();const curExists=curLow&&state.projects.some(p=>{const pl=String(p.path||'').toLowerCase();return pl===curLow||curLow.startsWith(pl+'\\')||curLow.startsWith(pl+'/')});if((!state.project||!curExists)&&state.projects&&state.projects.length){state.project=state.projects[0].path}else if(!curExists){state.project=''}$('#rootPath').textContent=d.root||'';$('#rootPath').title=(d.root||'')+' · '+tx('Projektordner verwalten');await loadThreads();renderTree();localizeUI($('#leftPane'))}
 async function loadThreads(){const d=await api('/api/threads');state.threads=d.threads||[];const preferred=state.currentThread||startupThread;state.currentThread=state.threads.some(t=>t.id===preferred)?preferred:(d.current||'');renderArchived()}
-async function loadSnapshot(){const q=state.currentThread?'?thread_id='+encodeURIComponent(state.currentThread):'';const d=await api('/api/snapshot'+q);state.events=d.events||[];state.project=d.project||state.project||(state.projects&&state.projects[0]?state.projects[0].path:'');state.model=d.model||state.model||(state.status?.models&&state.status.models[0]?state.status.models[0].name:'');state.running=!!d.running;state.runningProjects=d.running_projects||(d.running&&d.project?[d.project]:[]);state.pending=d.pending||null;state.currentThread=d.current_thread||state.currentThread;state.runID=d.run_id||'';state.runPhase=d.run_phase||'idle';state.runStartedAt=d.run_started_at||'';state.lastProgressAt=d.last_progress_at||'';state.liveStreamText=d.live_stream_text||'';state.liveStreamTokens=d.live_stream_tokens||0;state.liveStreamTPS=d.live_stream_tps||0;if(!state.running)state.cancelling=false;renderAll()}
+async function loadSnapshot(){const q=state.currentThread?'?thread_id='+encodeURIComponent(state.currentThread):'';const d=await api('/api/snapshot'+q);state.events=d.events||[];state.project=d.project||state.project||(state.projects&&state.projects[0]?state.projects[0].path:'');state.model=d.model||state.model||(state.status?.models&&state.status.models[0]?state.status.models[0].name:'');state.running=!!d.running;state.runningProjects=d.running_projects||(d.running&&d.project?[d.project]:[]);state.pending=d.pending||null;state.currentThread=d.current_thread||state.currentThread;state.runID=d.run_id||'';state.runPhase=d.run_phase||'idle';state.runStartedAt=d.run_started_at||'';state.lastProgressAt=d.last_progress_at||'';state.liveStreamText=d.live_stream_text||'';state.liveStreamTokens=d.live_stream_tokens||0;state.liveStreamTPS=d.live_stream_tps||0;state.runProgress=d.run_progress||null;if(!state.running)state.cancelling=false;renderAll()}
 function renderAll(force=false){if(force){state.renderCache={treeSig:'',chatSig:'',inspectorSig:''};}renderTree();renderChat();renderInspector();renderHeader();setRunning(state.running);renderApprovalDock()}
 function projectDisplay(path){return state.projectMeta[path]?.name||String(path||'').split(/[\\/]/).pop()||tx('Kein Projekt')}
 function renderHeader(){const t=state.threads.find(x=>x.id===state.currentThread);$('#threadTitle').textContent=t?.title||tx('Neuer Chat');$('#threadSubtitle').textContent=state.project||tx('Kein Projekt ausgewählt');const isRunning=(state.runningProjects||[]).some(rp=>rp===state.project||(state.project&&(rp===state.project.split(/[\/\\]/).pop()||state.project.endsWith(rp))));const projSel=$('#projectSelect');if(projSel){const options=(state.projects||[]).map(p=>{const r=(state.runningProjects||[]).some(rp=>rp===p.path||rp===p.name||p.path.endsWith(rp));return`<option value="${esc(p.path)}" ${p.path===state.project?'selected':''}>${esc(p.name)}${r?' 🟢':''}</option>`});if(!state.project)options.unshift(`<option value="" selected>${esc(tx('Kein Projekt'))}</option>`);const optHtml=options.join('');if(projSel._lastHtml!==optHtml){projSel.innerHTML=optHtml;projSel._lastHtml=optHtml;}projSel.value=state.project||''}if($('#projectLabel')){const pulseDot=isRunning?` <span class="project-pulse-dot" title="${esc(tx('Agent arbeitet'))}"></span>`:'';$('#projectLabel').innerHTML=state.project?(esc(projectDisplay(state.project))+pulseDot):esc(tx('Kein Projekt'))}$('#statusProject').textContent=state.project||tx('Kein Projekt');$('#archiveThreadBtn').disabled=!state.currentThread;$('#threadMenuBtn').disabled=!state.currentThread&&!state.project}
@@ -759,28 +814,89 @@ function getDiffCounts(raw){
   }
   return {add,del};
 }
+function getFileLangBadge(filePath){
+  const lower=String(filePath||'').toLowerCase();
+  const ext=(lower.match(/\.([a-z0-9]+)$/)||[])[1]||'';
+  if(ext==='go')return {label:'GO',cls:'lang-go'};
+  if(ext==='md'||ext==='markdown'||ext==='mdx')return {label:'M↓',cls:'lang-md'};
+  if(ext==='js'||ext==='mjs'||ext==='cjs'||ext==='jsx')return {label:'JS',cls:'lang-js'};
+  if(ext==='ts'||ext==='tsx')return {label:'TS',cls:'lang-ts'};
+  if(ext==='py'||ext==='pyw')return {label:'PY',cls:'lang-py'};
+  if(ext==='rs')return {label:'RS',cls:'lang-rs'};
+  if(ext==='cs')return {label:'C#',cls:'lang-cs'};
+  if(ext==='java'||ext==='kt'||ext==='kts')return {label:ext==='java'?'JV':'KT',cls:'lang-java'};
+  if(ext==='html'||ext==='htm'||ext==='xml'||ext==='svelte'||ext==='vue')return {label:'<>',cls:'lang-html'};
+  if(ext==='css'||ext==='scss')return {label:'CS',cls:'lang-css'};
+  if(ext==='json'||ext==='toml'||ext==='yaml'||ext==='yml')return {label:'{}',cls:'lang-json'};
+  if(ext==='sql')return {label:'SQ',cls:'lang-sql'};
+  if(ext==='ps1'||ext==='sh'||ext==='bat'||ext==='cmd')return {label:'>_',cls:'lang-ps'};
+  return {label:(ext||'·').slice(0,2).toUpperCase(),cls:'lang-generic'};
+}
+function formatShortDirPath(filePath,maxLen=24){
+  const norm=String(filePath||'').replace(/\\/g,'/');
+  const idx=norm.lastIndexOf('/');
+  if(idx<=0)return '';
+  const dir=norm.slice(0,idx);
+  if(dir.length<=maxLen)return dir;
+  return '...'+dir.slice(dir.length-(maxLen-3));
+}
+function splitMultiFileDiffSections(raw){
+  const text=String(raw||'');
+  if(!text.trim())return [];
+  const lines=text.split(/\r?\n/);
+  const sections=[];
+  let curPath='',buf=[];
+  const flush=()=>{if(curPath&&buf.length){sections.push({path:curPath,raw:buf.join('\n')});}};
+  for(const l of lines){
+    const mPatch=l.match(/^\*\*\*\s+(?:Update|Add|Delete)\s+File:\s*(.+)$/);
+    const mGit=l.match(/^diff --git a\/.+ b\/(.+)$/);
+    const mPlus=(!curPath||buf.length>2)?l.match(/^\+\+\+\s+(?:b\/)?([^\t\r\n]+)$/):null;
+    if(mPatch){flush();curPath=mPatch[1].trim();buf=[l];continue;}
+    if(mGit){flush();curPath=mGit[1].trim();buf=[l];continue;}
+    if(mPlus&&mPlus[1].trim()!=='/dev/null'&&!buf.some(x=>x.startsWith('diff --git ')||x.startsWith('*** '))){flush();curPath=mPlus[1].trim();buf=[l];continue;}
+    if(curPath)buf.push(l);
+  }
+  flush();
+  return sections;
+}
 function getChangedFilesSummary(events){
   const fileMap=new Map();
+  const editActions=new Set(['replace_text','write_file','delete_file','apply_patch','aider_edit','engine_edit','edit','patch_file','lsp_rename','lsp_code_action','lsp_format','refactor_apply','cross_lang_rename']);
+  const record=(filePath,rawBody,act)=>{
+    const cleanPath=String(filePath||'').trim();
+    if(!cleanPath)return;
+    const fileName=cleanPath.split(/[\/\\]/).pop()||cleanPath;
+    let {add,del}=getDiffCounts(rawBody);
+    const hasDiffMarkers=/^(--- |\+\+\+ |@@ |\*\*\* )/m.test(rawBody);
+    if(add===0&&del===0&&!hasDiffMarkers&&rawBody){
+      const contentLines=rawBody.split(/\r?\n/).filter(x=>x.trim()!=='').length;
+      if(act==='write_file')add=contentLines;
+      else if(act==='delete_file')del=contentLines;
+    }
+    if(!fileMap.has(cleanPath)){
+      fileMap.set(cleanPath,{path:cleanPath,name:fileName,dir:formatShortDirPath(cleanPath,26),badge:getFileLangBadge(cleanPath),add:0,del:0,latestRaw:''});
+    }
+    const entry=fileMap.get(cleanPath);
+    entry.add+=add;
+    entry.del+=del;
+    if(rawBody&&rawBody.length>=(entry.latestRaw?1:0)){
+      entry.latestRaw=rawBody;
+    }
+  };
   for(const ev of events){
     const act=(ev.action||'').toLowerCase();
-    const isEdit=['replace_text','write_file','delete_file','aider_edit','engine_edit','edit','patch_file'].includes(act)||(ev.type==='tool_result'&&(ev.preview||ev.detail)&&(ev.path||ev.action));
-    if(isEdit&&(ev.path||ev.file)){
-      const filePath=ev.path||ev.file;
-      const fileName=filePath.split(/[\/\\]/).pop()||filePath;
-      const preview=String(ev.preview||'').trim();
-      const detail=String(ev.detail||'').trim();
-      const raw=(preview?preview+'\n':'')+detail;
-      const {add,del}=getDiffCounts(raw);
-      if(!fileMap.has(filePath)){
-        fileMap.set(filePath,{path:filePath,name:fileName,add:0,del:0,latestRaw:''});
-      }
-      const entry=fileMap.get(filePath);
-      entry.add+=add;
-      entry.del+=del;
-      const bestBody=preview||detail;
-      if(bestBody&&bestBody.length>=(entry.latestRaw?1:0)){
-        entry.latestRaw=bestBody;
-      }
+    const isEdit=editActions.has(act)||(ev.type==='tool_result'&&(ev.preview||ev.detail)&&(ev.path||ev.file));
+    if(!isEdit)continue;
+    const preview=String(ev.preview||'').trim();
+    const detail=String(ev.detail||'').trim();
+    const bestBody=preview||detail;
+    const multi=splitMultiFileDiffSections(bestBody);
+    if(multi.length>1){
+      for(const sec of multi)record(sec.path,sec.raw,act);
+    }else if(ev.path||ev.file){
+      record(ev.path||ev.file,bestBody,act);
+    }else if(multi.length===1){
+      record(multi[0].path,multi[0].raw,act);
     }
   }
   return Array.from(fileMap.values());
@@ -789,7 +905,20 @@ function renderFilesWithChanges(events){
   const changed=getChangedFilesSummary(events);
   if(!changed.length)return '';
   state.openSummaryFiles=state.openSummaryFiles||{};
-  return `<div class="files-changed-card"><div class="files-changed-header"><svg class="trajectory-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg><span>${esc(tx('files_with_changes',{count:changed.length}))}</span></div><div class="files-changed-list">${changed.map((f,idx)=>{const isOpen=!!state.openSummaryFiles[f.path];const raw=String(f.latestRaw||'').trim();const hasDiff=/^(--- |\+\+\+ |@@ )/m.test(raw);const hasMd=isMarkdownPath(f.path)&&!hasDiff&&raw.includes('\n')&&raw.length>40;const bodyHtml=!raw?`<div class="muted" style="font-size:11.5px">${esc(tx('Keine Diff-Vorschau verfügbar.'))}</div>`:(hasMd?renderMarkdownTabs(raw,`sum-md-${idx}`,f.name):formatDiff(raw,`sum-diff-${idx}`));return `<details class="changed-file-accordion" data-summary-file="${esc(f.path)}" ${isOpen?'open':''}><summary class="changed-file-item" title="Klicken zum Ein- und Ausklappen"><span class="changed-file-chevron">›</span>${f.add>0?`<span class="diff-badge add">+${f.add}</span>`:''}${f.del>0?`<span class="diff-badge del">-${f.del}</span>`:''}${f.add===0&&f.del===0?`<span class="diff-badge add">±0</span>`:''}<span class="changed-file-name">${esc(f.name)}</span><span class="changed-file-path">${esc(f.path)}</span></summary><div class="changed-file-body">${bodyHtml}</div></details>`}).join('')}</div></div>`;
+  if(state.summaryCardOpen===undefined)state.summaryCardOpen=true;
+  const totalAdd=changed.reduce((s,f)=>s+f.add,0);
+  const totalDel=changed.reduce((s,f)=>s+f.del,0);
+  const allOpen=changed.every(f=>!!state.openSummaryFiles[f.path]);
+  const reviewLabel=allOpen?tx('collapse_all'):tx('review_changes');
+  const rowsHtml=changed.map((f,idx)=>{
+    const isOpen=!!state.openSummaryFiles[f.path];
+    const raw=String(f.latestRaw||'').trim();
+    const hasDiff=/^(--- |\+\+\+ |@@ )/m.test(raw);
+    const hasMd=isMarkdownPath(f.path)&&!hasDiff&&raw.includes('\n')&&raw.length>40;
+    const bodyHtml=!raw?`<div class="muted" style="font-size:11.5px">${esc(tx('no_diff_preview'))}</div>`:(hasMd?renderMarkdownTabs(raw,`sum-md-${idx}`,f.name):formatDiff(raw,`sum-diff-${idx}`));
+    return `<details class="changed-file-accordion" data-summary-file="${esc(f.path)}" ${isOpen?'open':''}><summary class="changed-file-item" title="${esc(f.path)}"><span class="file-lang-badge ${esc(f.badge.cls)}">${esc(f.badge.label)}</span><span class="changed-file-name">${esc(f.name)}</span>${f.dir?`<span class="changed-file-path">${esc(f.dir)}</span>`:'<span class="changed-file-path"></span>'}<span class="changed-file-stats"><span class="stat-add">+${f.add}</span><span class="stat-del">-${f.del}</span></span></summary><div class="changed-file-body">${bodyHtml}</div></details>`;
+  }).join('');
+  return `<details class="files-changed-card" data-summary-card="1" ${state.summaryCardOpen?'open':''}><summary class="files-changed-header"><span class="files-changed-header-left"><span>${esc(tx('files_with_changes',{count:changed.length}))}</span><span class="files-changed-totals"><span class="stat-add">+${totalAdd}</span><span class="stat-del">-${totalDel}</span></span><span class="files-changed-caret" aria-hidden="true">⌄</span></span><button type="button" class="files-changed-review-btn" data-summary-review="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg><span>${esc(reviewLabel)}</span></button></summary><div class="files-changed-list">${rowsHtml}</div></details>`;
 }
 function isMarkdownPath(p){return /\.(?:md|markdown|mdx)$/i.test(String(p||'').trim())}
 function looksLikeMarkdownText(text){const s=String(text||'');return /(?:^|\n)#{1,4}\s+\S/.test(s)||/```[\s\S]*?```/.test(s)||/(?:^|\n)(?:[-*]|\d+\.)\s+\S/.test(s)||/\*\*[^*\n]+\*\*/.test(s)}
@@ -1073,12 +1202,36 @@ function renderGroupedChatEvents(events){
   flushGroup();
   return out.join('');
 }
+function renderLiveProgressBlock(prog){
+  if(!prog||!Array.isArray(prog.steps)||!prog.steps.length)return '';
+  const iconFor=st=>st==='done'?'✓':(st==='in_progress'?'⠿':(st==='failed'?'✕':(st==='skipped'?'–':'○')));
+  const clsFor=st=>st==='done'?'is-done':(st==='in_progress'?'is-active':(st==='failed'?'is-failed':''));
+  const rows=prog.steps.map(s=>`<div class="ag-step-row ${clsFor(s.status)}"><span class="ag-step-icon">${iconFor(s.status)}</span><span>${esc(s.title||'')}</span></div>`).join('');
+  const actHtml=prog.last_activity?`<button type="button" class="ag-activity-row" data-open-review="1"><span>${esc(prog.last_activity)}</span><span class="ag-activity-chevron">›</span></button>`:'';
+  const focusHtml=prog.focus?`<div class="ag-focus-line">${esc(prog.focus)}</div>`:'';
+  return `<div id="liveProgressChecklist" class="ag-progress-wrap"><div class="ag-checklist-card">${rows}</div>${actHtml}${focusHtml}</div>`;
+}
+function syncOverviewRailBadges(){
+  const changed=getChangedFilesSummary(state.events||[]);
+  const filesBadge=$('#railFilesBadge');
+  if(filesBadge){filesBadge.textContent=String(changed.length);filesBadge.classList.toggle('hidden',changed.length===0)}
+  const mcpCount=state.status?.mcp_count??(state.settings?.mcp_servers||[]).length??0;
+  const pluginsBadge=$('#railPluginsBadge');
+  if(pluginsBadge){pluginsBadge.textContent=String(mcpCount);pluginsBadge.classList.toggle('hidden',mcpCount===0)}
+  const subCount=state.runProgress?.subagent_count??(state.status?.swarm_agents||[]).length??0;
+  const subBadge=$('#railSubagentsBadge');
+  if(subBadge){subBadge.textContent=String(subCount)}
+  const bgCount=state.status?.active_runs_count??(state.running?1:0);
+  const bgBadge=$('#railTasksBadge');
+  if(bgBadge){bgBadge.textContent=String(bgCount);bgBadge.classList.toggle('hidden',bgCount===0)}
+  $$('.overview-rail-btn[data-rail]').forEach(b=>b.classList.toggle('active',b.dataset.rail===state.rightTab));
+}
 function computeChatSignature(){
   const n=state.events.length;
   const last=n?state.events[n-1]:null;
   const prev=n>1?state.events[n-2]:null;
   const expCount=Object.keys(state.expandedDiffs||{}).length;
-  return [state.currentThread,state.running?1:0,state.language,n,expCount,last?.timestamp||'',last?.type||'',last?.action||'',(last?.message||'').length,(last?.detail||'').length,prev?.type||'',prev?.action||''].join('|');
+  return [state.currentThread,state.running?1:0,state.language,n,expCount,state.runProgress?.digest_sha256||'',last?.timestamp||'',last?.type||'',last?.action||'',(last?.message||'').length,(last?.detail||'').length,prev?.type||'',prev?.action||''].join('|');
 }
 function updateLiveStreamInPlace(){
   if(!state.running)return;
@@ -1170,7 +1323,9 @@ function renderChat(){
     const liveCodeHtml=state.liveStreamText?`<pre id="liveCodeStream" class="codeblock" style="margin-top:10px;max-height:240px;overflow-y:auto;background:#0a0f18;border:1px solid rgba(56,189,248,0.28);color:#d8f3ff;font-size:12px;line-height:1.45;padding:10px 12px;border-radius:8px;white-space:pre-wrap;word-break:break-word;">${esc(state.liveStreamText)}</pre>`:'';
     bottomThinkingHtml=`<div id="liveThinkingCard" class="trajectory-thinking-card"><div class="thinking-header"><div class="thinking-pulse-dot"></div><span class="thinking-title">${esc(tx('thinking'))}</span><span class="thinking-model-tag" data-base-model="${esc(model)}">${esc(model+streamBadge)}</span></div><div class="thinking-body">${esc(desc)}</div>${liveCodeHtml}</div>`;
   }
-  chat.innerHTML=eventsHtml+summaryHtml+bottomThinkingHtml;
+  const progressHtml=renderLiveProgressBlock(state.runProgress);
+  chat.innerHTML=eventsHtml+progressHtml+summaryHtml+bottomThinkingHtml;
+  chat.querySelectorAll('[data-open-review]').forEach(btn=>{btn.onclick=()=>{state.rightTab='outputs';state.rightHidden=false;setMainGrid();renderInspector()}});
   const livePre=$('#liveCodeStream');
   if(livePre){livePre._lastText=state.liveStreamText;livePre.scrollTop=livePre.scrollHeight;}
   chat.querySelectorAll('details[data-card-key]').forEach(d=>{
@@ -1219,6 +1374,28 @@ function renderChat(){
       openProject('',state.project);
     };
   });
+  chat.querySelectorAll('details[data-summary-card]').forEach(card=>{
+    card.addEventListener('toggle',()=>{
+      state.summaryCardOpen=card.open;
+    });
+  });
+  chat.querySelectorAll('[data-summary-review]').forEach(btn=>{
+    btn.onclick=(ev)=>{
+      ev.preventDefault();
+      ev.stopPropagation();
+      const card=btn.closest('details[data-summary-card]');
+      if(card){card.open=true;state.summaryCardOpen=true;}
+      const items=[...chat.querySelectorAll('details[data-summary-file]')];
+      state.openSummaryFiles=state.openSummaryFiles||{};
+      const nextOpen=!items.every(d=>d.open);
+      items.forEach(d=>{
+        d.open=nextOpen;
+        state.openSummaryFiles[d.dataset.summaryFile]=nextOpen;
+      });
+      const lbl=btn.querySelector('span');
+      if(lbl)lbl.textContent=nextOpen?tx('collapse_all'):tx('review_changes');
+    };
+  });
   chat.querySelectorAll('details[data-summary-file]').forEach(d=>{
     d.addEventListener('toggle',()=>{
       state.openSummaryFiles=state.openSummaryFiles||{};
@@ -1236,11 +1413,43 @@ function renderChat(){
 }
 function extractSources(){const text=state.events.map(e=>`${e.message||''}\n${e.detail||''}`).join('\n'),urls=[...new Set(text.match(/https?:\/\/[^\s<>"')\]]+/g)||[])];return urls}
 function renderInspector(){
+  syncOverviewRailBadges();
   const body=$('#rightBody');
   const lastEv=state.events.length?state.events[state.events.length-1]:null;
-  const inspSig=[state.rightTab,state.language,state.currentThread,state.events.length,lastEv?.timestamp||'',lastEv?.type||'',lastEv?.action||'',state.pending?.id||'',state.git?`${state.git.branch||''}:${(state.git.status||'').length}`:''].join('|');
+  const inspSig=[state.rightTab,state.language,state.currentThread,state.events.length,lastEv?.timestamp||'',lastEv?.type||'',lastEv?.action||'',state.pending?.id||'',state.runProgress?.digest_sha256||'',state.git?`${state.git.branch||''}:${(state.git.status||'').length}`:''].join('|');
   if(state.renderCache.inspectorSig===inspSig&&body.children.length>0)return;
   state.renderCache.inspectorSig=inspSig;
+  if(state.rightTab==='overview'){
+    const progHtml=renderLiveProgressBlock(state.runProgress)||`<div class="empty-output">${esc(tx('Noch kein aktiver Ausführungsplan.'))}</div>`;
+    const digest=state.runProgress?.digest_sha256?`<div class="muted" style="font-size:11px;margin-top:8px">MICA SHA-256: <code>${esc(state.runProgress.digest_sha256.slice(0,16))}…</code></div>`:'';
+    body.innerHTML=`<div class="output-list"><div class="output-card"><h4>${esc(tx('Übersicht'))}</h4>${progHtml}${digest}</div>${renderFilesWithChanges(state.events||[])}</div>`;
+    localizeUI(body);
+    return;
+  }
+  if(state.rightTab==='files'){
+    const filesHtml=renderFilesWithChanges(state.events||[]);
+    body.innerHTML=filesHtml?`<div class="output-list">${filesHtml}</div>`:`<div class="empty-output">${esc(tx('Noch keine geänderten Dateien.'))}</div>`;
+    localizeUI(body);
+    return;
+  }
+  if(state.rightTab==='plugins'){
+    const servers=state.settings?.mcp_servers||[];
+    body.innerHTML=servers.length?`<div class="output-list">${servers.map(s=>`<div class="output-card"><h4>${esc(s.display_name||s.name||'MCP')}</h4><div class="muted">${esc(s.transport||'stdio')} · ${s.enabled!==false?esc(tx('Aktiv')):esc(tx('Deaktiviert'))}</div></div>`).join('')}</div>`:`<div class="empty-output">${esc(tx('Keine MCP-Plugins konfiguriert.'))}</div>`;
+    localizeUI(body);
+    return;
+  }
+  if(state.rightTab==='subagents'){
+    const agents=state.status?.swarm_agents||[];
+    body.innerHTML=agents.length?`<div class="output-list">${agents.map(a=>`<div class="output-card"><h4>${esc(a.role||a.name||'Subagent')}</h4><div class="muted">${esc(a.status||'active')} · ${esc(a.model||'NOMA/MICA')}</div></div>`).join('')}</div>`:`<div class="empty-output">${esc(tx('Keine aktiven Subagents.'))}</div>`;
+    localizeUI(body);
+    return;
+  }
+  if(state.rightTab==='tasks'){
+    const runningProjs=state.runningProjects||[];
+    body.innerHTML=runningProjs.length?`<div class="output-list">${runningProjs.map(p=>`<div class="output-card"><h4>🟢 ${esc(projectDisplay(p))}</h4><div class="muted">${esc(state.runProgress?.focus||tx('Läuft'))}</div></div>`).join('')}</div>`:`<div class="empty-output">${esc(tx('Keine laufenden Hintergrundaufgaben.'))}</div>`;
+    localizeUI(body);
+    return;
+  }
   if(state.rightTab==='sources'){
     const urls=extractSources();
     body.innerHTML=urls.length?`<div class="output-list">${urls.map(u=>`<div class="output-card"><a href="${esc(u)}" target="_blank" style="color:#9fc1ff;word-break:break-all">${esc(u)}</a></div>`).join('')}</div>`:`<div class="empty-output">${esc(tx('Noch keine Webquellen.'))}</div>`;
@@ -1291,7 +1500,7 @@ function renderInspector(){
   body.scrollTop=prevScrollTop;
 }
 function renderApprovalDock(){const dock=$('#approvalDock');if(!state.pending){dock.classList.add('hidden');document.body.classList.remove('has-approval');document.title='LocalCode';return}dock.classList.remove('hidden');document.body.classList.add('has-approval');$('#approvalDockMessage').textContent=btx(state.pending.message||state.pending.action||tx('Genehmigung erforderlich'));const meta=[];if(state.pending.action)meta.push(tx('Aktion')+': '+state.pending.action);if(state.pending.path)meta.push(tx('Pfad')+': '+state.pending.path);if(state.pending.command)meta.push(tx('Befehl')+': '+state.pending.command);$('#approvalDockMeta').textContent=meta.join(' · ');const preview=$('#approvalDockPreview');const rawPrev=String(state.pending.preview||'');if(!rawPrev){preview.textContent='';preview.classList.add('hidden')}else{preview.classList.remove('hidden');if(/^(--- |\+\+\+ |@@ )/m.test(rawPrev)){preview.innerHTML=formatDiff(rawPrev,'approval-preview')}else{preview.textContent=rawPrev}}document.title='⚠ '+tx('Genehmigung erforderlich')+' · LocalCode';localizeUI(dock)}
-async function approveAction(decision){const pending=state.pending;if(!pending)return;const buttons=['approvalApproveBtn','approvalAlwaysBtn','approvalGlobalBtn','approvalRejectBtn'].map(id=>$('#'+id));try{buttons.forEach(b=>b.disabled=true);await api('/api/approve',{method:'POST',body:JSON.stringify({id:pending.id,decision,approve:decision!=='reject'})});state.pending=null;if(decision==='project'||decision==='global'){await loadSettings();toast(tx('Dauerhafte Freigabe gespeichert.'))}renderInspector();renderApprovalDock()}catch(e){toast(e.message,true)}finally{buttons.forEach(b=>b.disabled=false)}}
+async function approveAction(decision){const pending=state.pending;if(!pending)return;const buttons=['approvalApproveBtn','approvalAlwaysBtn','approvalProjectAllBtn','approvalGlobalBtn','approvalRejectBtn'].map(id=>$('#'+id)).filter(Boolean);try{buttons.forEach(b=>b.disabled=true);await api('/api/approve',{method:'POST',body:JSON.stringify({id:pending.id,decision,approve:decision!=='reject'})});state.pending=null;if(decision==='project'||decision==='project_all'||decision==='global'){await loadSettings();toast(tx('Dauerhafte Freigabe gespeichert.'))}renderInspector();renderApprovalDock()}catch(e){toast(e.message,true)}finally{buttons.forEach(b=>b.disabled=false)}}
 function formatElapsed(){if(!state.runStartedAt)return'00:00';const seconds=Math.max(0,Math.floor((Date.now()-new Date(state.runStartedAt).getTime())/1000)),m=Math.floor(seconds/60),s=seconds%60;return`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
 function updateRunClock(){if(!state.running)return;$('#runElapsed').textContent=formatElapsed();const phase=state.cancelling?tx('Abbruch läuft'):state.runPhase==='model'?tx('Modell antwortet'):state.runPhase?.startsWith('tool:')?tx('Werkzeug: {name}',{name:state.runPhase.slice(5)}):tx('Arbeite...');$('#runPhase').textContent=phase}
 function setRunning(v){state.running=v;$('#sendBtn').classList.remove('hidden');$('#stopBtn').classList.toggle('hidden',!v);$('#stopBtn').classList.toggle('cancelling',state.cancelling);$('#stopBtn').disabled=state.cancelling;$('#engineSelect').disabled=v;$('#runControl').classList.toggle('hidden',!v);$('#runControl').classList.toggle('cancelling',state.cancelling);$('#headerStopBtn').disabled=state.cancelling;$('#composer').classList.toggle('running',v);const hasProj=!!state.project||(state.projects&&state.projects.length>0);$('#sendBtn').disabled=!!state.sending||state.cancelling||(!hasProj)||(!$('#prompt').value.trim()&&!state.attachments.length);$('#sendBtn').title=tx(v?'Vorrangigen Hinweis senden':'Senden');updateRunClock()}
@@ -1318,7 +1527,7 @@ function openSettings(panel='general'){state.lastMainHash=location.hash;location
 function closeSettings(){location.hash='';$('#settingsScreen').classList.add('hidden');$('#mainScreen').classList.remove('hidden');renderApprovalDock();focusPrompt()}
 function showSettingsPanel(panel){$('#mainScreen').classList.add('hidden');$('#settingsScreen').classList.remove('hidden');$$('.settings-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.settings===panel));$$('.setting-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===panel));const b=$(`.settings-nav-btn[data-settings="${panel}"]`);$('#settingsTitle').textContent=b?.textContent||'Einstellungen';if(panel==='usage')renderUsage();if(panel==='computer')loadToolInventory(false);if(panel==='archived')renderArchived();localizeUI($('#settingsScreen'))}
 function fillSettings(){const c=state.settings||{};$('#standardPermissions').checked=c.approval_mode!=='dangerous'&&c.sandbox_mode!=='unrestricted';$('#fullAccess').checked=c.approval_mode==='dangerous'&&c.sandbox_mode==='unrestricted';$('#setOpenTarget').value=c.default_open_target||'vscode';$('#setAgentEnvironment').value=c.agent_environment||'windows-native';$('#setTerminalShell').value=c.terminal_shell||'powershell';$('#setLanguage').value=c.language||'auto';$('#setBottomBar').checked=c.show_bottom_bar!==false;$('#setTerminalDock').value=c.terminal_dock||'bottom';$('#setResponseSpeed').value=c.response_speed||'balanced';$('#setProfileName').value=c.profile_name||'';$('#setAvatar').value=c.avatar_initials||'LC';$('#setTheme').value=c.ui_theme||'dark';$('#setAccent').value=c.ui_accent||'#2f81f7';$('#setBackground').value=c.ui_background||'#171717';$('#setForeground').value=c.ui_foreground||'#f4f4f4';$('#setUIFont').value=c.ui_font||'Segoe UI';$('#setCodeFont').value=c.code_font||'Cascadia Mono';$('#setVoice').checked=!!c.voice_enabled;if($('#setRemoteAutoPair'))$('#setRemoteAutoPair').checked=!!c.remote_auto_pair;syncEngineControls(c.editing_engine||'native');$('#setAiderEnabled').checked=c.aider_enabled!==false;$('#setAiderAutoInstall').checked=c.aider_auto_install!==false;$('#setAiderVersion').value=c.aider_version||'0.86.2';$('#setAiderExecutable').value=c.aider_executable||'';$('#setAiderMainModel').value=c.aider_main_model||'';$('#setAiderArchitectMode').checked=!!c.aider_architect_mode;$('#setAiderArchitectModel').value=c.aider_architect_model||'';$('#setAiderEditorModel').value=c.aider_editor_model||'';$('#setAiderEditFormat').value=c.aider_edit_format||'diff';$('#setAiderEditorEditFormat').value=c.aider_editor_edit_format||'editor-diff';$('#setAiderMapTokens').value=c.aider_map_tokens??4096;$('#setAiderMaxHistory').value=c.aider_max_chat_history_tokens||8192;$('#setAiderAutoLint').checked=c.aider_auto_lint!==false;$('#setAiderLintCommand').value=c.aider_lint_command||'';$('#setAiderAutoTest').checked=c.aider_auto_test!==false;$('#setAiderTestCommand').value=c.aider_test_command||'';$('#setAiderUseGit').checked=c.aider_use_git!==false;$('#setAiderAutoCommits').checked=!!c.aider_auto_commits;$('#setClaudeEnabled').checked=c.claude_code_enabled!==false;$('#setClaudeAutoInstall').checked=c.claude_code_auto_install!==false;$('#setClaudeChannel').value=c.claude_code_channel||'stable';$('#setClaudeExecutable').value=c.claude_code_executable||'';$('#setClaudeModel').value=c.claude_code_model||'sonnet';$('#setClaudePermissionMode').value=c.claude_code_permission_mode||'acceptEdits';$('#setClaudeMaxTurns').value=c.claude_code_max_turns||24;$('#setOpenCodeEnabled').checked=c.opencode_enabled!==false;$('#setOpenCodeAutoInstall').checked=c.opencode_auto_install!==false;$('#setOpenCodeVersion').value=c.opencode_version||'latest';$('#setOpenCodeExecutable').value=c.opencode_executable||'';$('#setOpenCodeModel').value=c.opencode_model||'';$('#setOpenCodeAgent').value=c.opencode_agent||'build';$('#setOpenCodeAutoApprove').checked=c.opencode_auto_approve!==false;updateEngineSettingsVisibility();$('#setSetupDownloads').checked=c.setup_downloads_enabled!==false;$('#setOllamaURL').value=c.ollama_url||'';$('#setOllamaAutoInstall').checked=c.ollama_auto_install!==false;$('#setOllamaAutoPull').checked=c.ollama_auto_pull!==false;$('#setOllamaDefaultModel').value=c.ollama_default_model||'';$('#setContext').value=c.context_length||12288;$('#setContextCompaction').checked=c.context_compaction_enabled!==false;$('#setCompactionThreshold').value=c.context_compaction_threshold_percent||68;$('#setCompactionKeepRecent').value=c.context_compaction_keep_recent||12;$('#setSteps').value=c.max_agent_steps??0;$('#setTimeout').value=c.command_timeout_seconds||300;$('#setModelTimeout').value=c.model_timeout_seconds||240;$('#setPreferredLanguage').value=c.preferred_language||'auto';$('#setUserInstructions').value=c.user_instructions||'';$('#setPet').checked=!!c.pet_enabled;$('#setPetName').value=c.pet_name||'Codey';const sh=c.shortcuts||{};$('#shortcutNewChat').value=sh.new_chat||'Ctrl+N';$('#shortcutSettings').value=sh.settings||'Ctrl+,';$('#shortcutTerminal').value=sh.terminal||'Ctrl+`';$('#shortcutLeft').value=sh.toggle_left||'Ctrl+Shift+L';$('#shortcutRight').value=sh.toggle_right||'Ctrl+Shift+R';$('#setMCP').value=JSON.stringify(c.mcp_servers||[],null,2);loadMCPStatuses(false).catch(()=>{});$('#setNetwork').checked=!!c.network_enabled;$('#setWebProvider').value=c.web_search_provider||'duckduckgo';$('#setWebKeyEnv').value=c.web_search_api_key_env||'OLLAMA_API_KEY';$('#setWebMax').value=c.web_search_max_results||6;$('#setFetchMB').value=Math.max(1,Math.round((c.web_fetch_max_bytes||2097152)/1048576));$('#setApproval').value=c.approval_mode||'strict';$('#setSandbox').value=c.sandbox_mode||'project';$('#setAutoDiscoverTools').checked=c.auto_discover_tools!==false;$('#setAutoResearchTools').checked=c.auto_research_tool_help!==false;$('#setToolOverrides').value=JSON.stringify(c.tool_overrides||{},null,2);$('#setAllowedRoots').value=(c.allowed_roots||[]).join('\n');$('#setBlockedPatterns').value=(c.blocked_command_patterns||[]).join('\n');$('#setHookBeforeTask').value=c.hook_before_task||'';$('#setHookAfterTask').value=c.hook_after_task||'';$('#setGit').checked=!!c.git_enabled;$('#setEnvironmentVars').value=JSON.stringify(c.environment_vars||{},null,2);$('#accountName').textContent=c.profile_name||'Lokaler Nutzer';renderApprovalRules()}
-function renderApprovalRules(){const el=$('#approvalRulesList');if(!el)return;const rules=state.settings?.approval_rules||[];if(!rules.length){el.textContent=tx('Keine dauerhaften Freigaben.');return}el.innerHTML=rules.map(r=>`<div class="approval-rule-row"><div><strong>${esc((r.pattern||[]).join(' '))}</strong><div class="muted">${esc(r.scope==='global'?tx('Global'):tx('Projekt'))}${r.project?' · '+esc(r.project):''}</div></div><button class="action-btn" data-rule-id="${esc(r.id||'')}">${tx('Löschen')}</button></div>`).join('');el.querySelectorAll('[data-rule-id]').forEach(b=>b.onclick=async()=>{state.settings.approval_rules=(state.settings.approval_rules||[]).filter(r=>r.id!==b.dataset.ruleId);await saveSettings(true);renderApprovalRules()})}
+function renderApprovalRules(){const el=$('#approvalRulesList');if(!el)return;const rules=state.settings?.approval_rules||[];const autoProjs=state.settings?.auto_approve_projects||[];if(!rules.length&&!autoProjs.length){el.textContent=tx('Keine dauerhaften Freigaben.');return}const projHtml=autoProjs.map(p=>`<div class="approval-rule-row"><div><strong>✓ ${esc(tx('Projekt immer genehmigen'))}</strong><div class="muted">${esc(p)}</div></div><button class="action-btn" data-reset-auto-project="${esc(p)}">${tx('Zurücksetzen')}</button></div>`).join('');const rulesHtml=rules.map(r=>`<div class="approval-rule-row"><div><strong>${esc((r.pattern||[]).join(' '))}</strong><div class="muted">${esc(r.scope==='global'?tx('Global'):tx('Projekt'))}${r.project?' · '+esc(r.project):''}</div></div><button class="action-btn" data-rule-id="${esc(r.id||'')}">${tx('Löschen')}</button></div>`).join('');el.innerHTML=projHtml+rulesHtml;el.querySelectorAll('[data-reset-auto-project]').forEach(b=>b.onclick=async()=>{await api('/api/project-auto-approve',{method:'POST',body:JSON.stringify({project:b.dataset.resetAutoProject,enabled:false,reset_rules:true})});await loadSettings();renderApprovalRules();toast(tx('Projekt-Freigaben wurden zurückgesetzt.'))});el.querySelectorAll('[data-rule-id]').forEach(b=>b.onclick=async()=>{state.settings.approval_rules=(state.settings.approval_rules||[]).filter(r=>r.id!==b.dataset.ruleId);await saveSettings(true);renderApprovalRules()})}
 function collectSettings(){let mcp,env,toolOverrides;try{mcp=JSON.parse($('#setMCP').value||'[]');if(!Array.isArray(mcp))throw new Error('MCP-Konfiguration muss ein JSON-Array sein.');env=JSON.parse($('#setEnvironmentVars').value||'{}');if(!env||Array.isArray(env)||typeof env!=='object')throw new Error('Umgebungsvariablen müssen ein JSON-Objekt sein.');toolOverrides=JSON.parse($('#setToolOverrides').value||'{}');if(!toolOverrides||Array.isArray(toolOverrides)||typeof toolOverrides!=='object')throw new Error('Werkzeugpfade müssen ein JSON-Objekt sein.')}catch(e){throw e}const c={...(state.settings||{})};c.default_open_target=$('#setOpenTarget').value;c.agent_environment=$('#setAgentEnvironment').value;c.terminal_shell=$('#setTerminalShell').value;c.language=$('#setLanguage').value;c.show_bottom_bar=$('#setBottomBar').checked;c.terminal_dock=$('#setTerminalDock').value;c.response_speed=$('#setResponseSpeed').value;c.profile_name=$('#setProfileName').value.trim();c.avatar_initials=$('#setAvatar').value.trim().slice(0,3);c.ui_theme=$('#setTheme').value;c.ui_accent=$('#setAccent').value;c.ui_background=$('#setBackground').value;c.ui_foreground=$('#setForeground').value;c.ui_font=$('#setUIFont').value.trim();c.code_font=$('#setCodeFont').value.trim();c.voice_enabled=$('#setVoice').checked;c.remote_auto_pair=$('#setRemoteAutoPair')?$('#setRemoteAutoPair').checked:false;c.editing_engine=$('#setEditingEngine').value;c.aider_enabled=$('#setAiderEnabled').checked;c.aider_auto_install=$('#setAiderAutoInstall').checked;c.aider_version=$('#setAiderVersion').value.trim()||'0.86.2';c.aider_executable=$('#setAiderExecutable').value.trim();c.aider_main_model=$('#setAiderMainModel').value.trim();c.aider_architect_mode=$('#setAiderArchitectMode').checked;c.aider_architect_model=$('#setAiderArchitectModel').value.trim();c.aider_editor_model=$('#setAiderEditorModel').value.trim();c.aider_edit_format=$('#setAiderEditFormat').value;c.aider_editor_edit_format=$('#setAiderEditorEditFormat').value;c.aider_map_tokens=Math.max(0,Math.round(Number($('#setAiderMapTokens').value)||0));c.aider_max_chat_history_tokens=Math.max(1024,Math.round(Number($('#setAiderMaxHistory').value)||8192));c.aider_auto_lint=$('#setAiderAutoLint').checked;c.aider_lint_command=$('#setAiderLintCommand').value.trim();c.aider_auto_test=$('#setAiderAutoTest').checked;c.aider_test_command=$('#setAiderTestCommand').value.trim();c.aider_use_git=$('#setAiderUseGit').checked;c.aider_auto_commits=$('#setAiderAutoCommits').checked;c.claude_code_enabled=$('#setClaudeEnabled').checked;c.claude_code_auto_install=$('#setClaudeAutoInstall').checked;c.claude_code_channel=$('#setClaudeChannel').value.trim()||'stable';c.claude_code_executable=$('#setClaudeExecutable').value.trim();c.claude_code_model=$('#setClaudeModel').value.trim()||'sonnet';c.claude_code_permission_mode=$('#setClaudePermissionMode').value;c.claude_code_max_turns=Math.max(1,Math.round(Number($('#setClaudeMaxTurns').value)||24));c.opencode_enabled=$('#setOpenCodeEnabled').checked;c.opencode_auto_install=$('#setOpenCodeAutoInstall').checked;c.opencode_version=$('#setOpenCodeVersion').value.trim()||'latest';c.opencode_executable=$('#setOpenCodeExecutable').value.trim();c.opencode_model=$('#setOpenCodeModel').value.trim();c.opencode_agent=$('#setOpenCodeAgent').value.trim()||'build';c.opencode_auto_approve=$('#setOpenCodeAutoApprove').checked;c.setup_downloads_enabled=$('#setSetupDownloads').checked;c.ollama_url=$('#setOllamaURL').value.trim();c.ollama_auto_install=$('#setOllamaAutoInstall').checked;c.ollama_auto_pull=$('#setOllamaAutoPull').checked;c.ollama_default_model=$('#setOllamaDefaultModel').value.trim();c.context_length=Math.round(Number($('#setContext').value)||12288);c.context_compaction_enabled=$('#setContextCompaction').checked;c.context_compaction_threshold_percent=Math.round(Number($('#setCompactionThreshold').value)||68);c.context_compaction_keep_recent=Math.round(Number($('#setCompactionKeepRecent').value)||12);c.max_agent_steps=Math.max(0,Math.round(Number($('#setSteps').value)||0));c.command_timeout_seconds=Math.round(Number($('#setTimeout').value)||300);c.model_timeout_seconds=Math.round(Number($('#setModelTimeout').value)||240);c.preferred_language=$('#setPreferredLanguage').value.trim();c.user_instructions=$('#setUserInstructions').value;c.pet_enabled=$('#setPet').checked;c.pet_name=$('#setPetName').value.trim();c.shortcuts={...(c.shortcuts||{}),new_chat:$('#shortcutNewChat').value.trim(),settings:$('#shortcutSettings').value.trim(),terminal:$('#shortcutTerminal').value.trim(),toggle_left:$('#shortcutLeft').value.trim(),toggle_right:$('#shortcutRight').value.trim(),send:'Enter',newline:'Shift+Enter'};c.mcp_servers=mcp;c.network_enabled=$('#setNetwork').checked;c.web_search_provider=$('#setWebProvider').value;c.web_search_api_key_env=$('#setWebKeyEnv').value.trim();c.web_search_max_results=Math.round(Number($('#setWebMax').value)||6);c.web_fetch_max_bytes=Math.round((Number($('#setFetchMB').value)||2)*1048576);c.approval_mode=$('#setApproval').value;c.sandbox_mode=$('#setSandbox').value;c.auto_discover_tools=$('#setAutoDiscoverTools').checked;c.auto_research_tool_help=$('#setAutoResearchTools').checked;c.tool_overrides=toolOverrides;c.allowed_roots=lines($('#setAllowedRoots').value);c.blocked_command_patterns=lines($('#setBlockedPatterns').value);c.hook_before_task=$('#setHookBeforeTask').value;c.hook_after_task=$('#setHookAfterTask').value;c.git_enabled=$('#setGit').checked;c.environment_vars=env;c.ui_left_width=Math.round(Number(c.ui_left_width)||296);c.ui_right_width=Math.round(Number(c.ui_right_width)||340);c.ui_terminal_height=Math.round(Number(c.ui_terminal_height)||260);if($('#fullAccess').checked){c.approval_mode='dangerous';c.sandbox_mode='unrestricted'}else if($('#standardPermissions').checked&&c.approval_mode==='dangerous'){c.approval_mode='balanced';c.sandbox_mode='project'}return c}
 function closeRemotePairingModals(){if(state.pairWatchTimer){clearInterval(state.pairWatchTimer);state.pairWatchTimer=null}$('#remotePairModal')?.remove();$('#remotePairRequestModal')?.remove()}
 function showRemotePairingRequestModal(req){let detailObj={};try{if(req.detail)detailObj=JSON.parse(req.detail)}catch{}const reqId=req.request_id||detailObj.id||req.action||req.id,devName=req.device_name||detailObj.device_name||req.message||tx('Mobilgerät'),ip=req.client_ip||req.ip||detailObj.client_ip||req.path||'',modalId='remotePairRequestModal';$('#'+modalId)?.remove();const html=`<div id="${modalId}" class="modal-backdrop" role="dialog" aria-modal="true" style="z-index:10000;display:flex;align-items:center;justify-content:center;"><div class="modal-card" style="max-width:440px;text-align:center;padding:24px;"><div style="font-size:36px;margin-bottom:12px;">📱</div><div class="modal-title" style="font-size:18px;font-weight:700;margin-bottom:8px;">${tx('Neues Gerät möchte sich verbinden')}</div><div class="modal-help" style="margin-bottom:16px;color:var(--text);line-height:1.5;">${tx('Möchtest du diesem Gerät Zugriff auf LocalCode gewähren?')}<div style="background:var(--panel2,#171a1f);border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;padding:10px 14px;margin-top:12px;text-align:left;"><div style="font-size:13px;font-weight:600;color:#38bdf8;">${esc(devName)}</div>${ip?`<div style="font-size:11px;color:var(--muted);margin-top:3px;">${tx('IP-Adresse')}: ${esc(ip)}</div>`:''}</div></div><div class="modal-actions" style="display:flex;justify-content:center;gap:12px;"><button id="remotePairRejectBtn" class="action-btn" style="flex:1;border-color:var(--danger,#e45858);color:var(--danger,#e45858);">${tx('Ablehnen')}</button><button id="remotePairApproveBtn" class="approve" style="flex:1;">${tx('Zulassen')}</button></div></div></div>`;document.body.insertAdjacentHTML('beforeend',html);const close=()=>$('#'+modalId)?.remove();$('#remotePairApproveBtn').onclick=async()=>{try{await api('/api/remote/pairing/decision',{method:'POST',body:JSON.stringify({request_id:reqId,approve:true})});closeRemotePairingModals();toast(tx('Gerät erfolgreich gekoppelt.'))}catch(e){toast(e.message,true);close()}};$('#remotePairRejectBtn').onclick=async()=>{try{await api('/api/remote/pairing/decision',{method:'POST',body:JSON.stringify({request_id:reqId,approve:false})})}catch(e){toast(e.message,true)}finally{close()}};}
@@ -1423,14 +1632,14 @@ async function rollbackToCheckpoint(checkpointId){
     toast(e.message,true);
   }
 }
-function connectEvents(){if(state.eventSource)state.eventSource.close();const es=new EventSource('/api/events');state.eventSource=es;es.onmessage=async e=>{const ev=JSON.parse(e.data);if(ev.type==='remote_pairing_request'){showRemotePairingRequestModal(ev);return}if(ev.type==='remote_paired'){const hadModal=!!($('#remotePairModal')||$('#remotePairRequestModal'));closeRemotePairingModals();if(hadModal)toast((ev.message?ev.message+' · ':'')+tx('Gerät erfolgreich gekoppelt.'));return}if(ev.type==='thread_rolled_back'){await loadThreads();await loadSnapshot();renderAll(true);return}if(ev.thread_id&&state.currentThread&&ev.thread_id!==state.currentThread)return;state.events.push(ev);if(state.events.length>500)state.events=state.events.slice(-500);if(ev.type==='approval_required'){state.pending=ev;if(document.hidden||!document.hasFocus())document.title='⚠ '+tx('Genehmigung erforderlich')+' · LocalCode';}if(ev.type==='approval')state.pending=null;if(ev.type==='status'&&(ev.message==='Bereit'||ev.message==='Ready')){state.running=false;state.cancelling=false;await loadThreads();focusPrompt(true)}renderAll()};es.onerror=()=>{es.close();if(state.eventSource===es)state.eventSource=null;setTimeout(connectEvents,1600)}}
+function connectEvents(){if(state.eventSource)state.eventSource.close();const es=new EventSource('/api/events');state.eventSource=es;es.onmessage=async e=>{const ev=JSON.parse(e.data);if(ev.type==='progress_plan'){try{state.runProgress=JSON.parse(ev.detail||'null')}catch{}state.renderCache.chatSig='';state.renderCache.inspectorSig='';renderChat();renderInspector();return}if(ev.type==='remote_pairing_request'){showRemotePairingRequestModal(ev);return}if(ev.type==='remote_paired'){const hadModal=!!($('#remotePairModal')||$('#remotePairRequestModal'));closeRemotePairingModals();if(hadModal)toast((ev.message?ev.message+' · ':'')+tx('Gerät erfolgreich gekoppelt.'));return}if(ev.type==='thread_rolled_back'){await loadThreads();await loadSnapshot();renderAll(true);return}if(ev.thread_id&&state.currentThread&&ev.thread_id!==state.currentThread)return;state.events.push(ev);if(state.events.length>500)state.events=state.events.slice(-500);if(ev.type==='approval_required'){state.pending=ev;if(document.hidden||!document.hasFocus())document.title='⚠ '+tx('Genehmigung erforderlich')+' · LocalCode';}if(ev.type==='approval')state.pending=null;if(ev.type==='status'&&(ev.message==='Bereit'||ev.message==='Ready')){state.running=false;state.cancelling=false;await loadThreads();focusPrompt(true)}renderAll()};es.onerror=()=>{es.close();if(state.eventSource===es)state.eventSource=null;setTimeout(connectEvents,1600)}}
 function startHealthMonitor(){clearInterval(state.healthTimer);let tickCount=0;state.healthTimer=setInterval(async()=>{tickCount++;updateRunClock();if(tickCount%7===1&&(!state.settings||state.settings.remote_enabled!==false))checkPendingPairings();if(!state.running)return;try{const before=state.running;await loadSnapshot();if(before&&!state.running)focusPrompt(false)}catch{}},750)}
 $('#newChatBtn').onclick=()=>newChat();$('#gitBtn').onclick=showGit;$('#terminalBtn').onclick=()=>toggleTerminal();$('#settingsBtn').onclick=()=>openSettings();$('#chooseRootBtn').onclick=openRootModal;$('#rootPath').onclick=openRootModal;$('#defaultRootBtn').onclick=resetRoot;$('#projectSearch').oninput=renderTree;$('#openProjectBtn').onclick=()=>openProject();$('#archiveThreadBtn').onclick=archiveCurrent;$('#toggleRightBtn').onclick=()=>{state.rightHidden=!state.rightHidden;setMainGrid()};$('#threadMenuBtn').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();showHeaderMenu(r.right,r.bottom)};$('#contextMenuBackdrop').onclick=closeContextMenu;$('#actionModalCancel').onclick=()=>closeActionModal(null);$('#actionModalConfirm').onclick=()=>closeActionModal($('#actionModalInput').classList.contains('hidden')?true:$('#actionModalInput').value.trim());$('#actionModalInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#actionModalConfirm').click()}else if(e.key==='Escape')closeActionModal(null)};
-$('#attachBtn').onclick=()=>$('#attachMenu').classList.toggle('hidden');$('#chooseFilesItem').onclick=()=>{$('#fileInput').click();$('#attachMenu').classList.add('hidden')};$('#pasteClipboardItem').onclick=()=>{pasteClipboardFiles();$('#attachMenu').classList.add('hidden')};$('#fileInput').onchange=e=>{addFiles(e.target.files);e.target.value=''};$('#sendBtn').onclick=send;$('#stopBtn').onclick=cancelRun;$('#headerStopBtn').onclick=cancelRun;$('#projectSelect').onchange=e=>{if(e.target.value)selectProject(e.target.value)};$('#engineSelect').onchange=e=>changeEditingEngine(e.target.value);$('#modelSelect').onchange=e=>state.model=e.target.value;$('#supermodelToggleBtn').onclick=async()=>{if(!state.settings)await loadSettings();const next=!state.settings.noma_supermodel_enabled;state.settings.noma_supermodel_enabled=next;if($('#setNomaSupermodel'))$('#setNomaSupermodel').checked=next;syncSupermodelPill(next);await saveSettings(true);toast(next?tx('NOMA Supermodell aktiviert.'):tx('NOMA Supermodell deaktiviert (reines NOMA/MICA).'))};$('#approvalQuick').onchange=async e=>{state.settings.approval_mode=e.target.value;await saveSettings(true)};$('#voiceBtn').onclick=startVoice;$('#approvalApproveBtn').onclick=()=>approveAction('once');$('#approvalAlwaysBtn').onclick=()=>approveAction('project');$('#approvalGlobalBtn').onclick=()=>approveAction('global');$('#approvalRejectBtn').onclick=()=>approveAction('reject');$('#rootModalCancel').onclick=closeRootModal;$('#rootModalBrowse').onclick=browseRoot;$('#rootModalApply').onclick=applyRootPath;$('#rootModalInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyRootPath()}else if(e.key==='Escape')closeRootModal()};
+$('#attachBtn').onclick=()=>$('#attachMenu').classList.toggle('hidden');$('#chooseFilesItem').onclick=()=>{$('#fileInput').click();$('#attachMenu').classList.add('hidden')};$('#pasteClipboardItem').onclick=()=>{pasteClipboardFiles();$('#attachMenu').classList.add('hidden')};$('#fileInput').onchange=e=>{addFiles(e.target.files);e.target.value=''};$('#sendBtn').onclick=send;$('#stopBtn').onclick=cancelRun;$('#headerStopBtn').onclick=cancelRun;$('#projectSelect').onchange=e=>{if(e.target.value)selectProject(e.target.value)};$('#engineSelect').onchange=e=>changeEditingEngine(e.target.value);$('#modelSelect').onchange=e=>state.model=e.target.value;$('#supermodelToggleBtn').onclick=async()=>{if(!state.settings)await loadSettings();const next=!state.settings.noma_supermodel_enabled;state.settings.noma_supermodel_enabled=next;if($('#setNomaSupermodel'))$('#setNomaSupermodel').checked=next;syncSupermodelPill(next);await saveSettings(true);toast(next?tx('NOMA Supermodell aktiviert.'):tx('NOMA Supermodell deaktiviert (reines NOMA/MICA).'))};$('#approvalQuick').onchange=async e=>{state.settings.approval_mode=e.target.value;await saveSettings(true)};$('#voiceBtn').onclick=startVoice;$('#approvalApproveBtn').onclick=()=>approveAction('once');$('#approvalAlwaysBtn').onclick=()=>approveAction('project');if($('#approvalProjectAllBtn'))$('#approvalProjectAllBtn').onclick=()=>approveAction('project_all');$('#approvalGlobalBtn').onclick=()=>approveAction('global');$('#approvalRejectBtn').onclick=()=>approveAction('reject');$('#rootModalCancel').onclick=closeRootModal;$('#rootModalBrowse').onclick=browseRoot;$('#rootModalApply').onclick=applyRootPath;$('#rootModalInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyRootPath()}else if(e.key==='Escape')closeRootModal()};
 $('#prompt').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(240,e.target.scrollHeight)+'px';setRunning(state.running)};$('#prompt').onkeydown=e=>{if((e.key==='Enter'&&!e.shiftKey)||((e.keyCode===13||e.code==='Enter'||e.code==='NumpadEnter')&&!e.shiftKey)){e.preventDefault();send()}};$('#prompt').onpaste=e=>{const files=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();addFiles(files)}};
 const composer=$('#composer');composer.ondragover=e=>{if(e.dataTransfer?.files?.length){e.preventDefault();composer.classList.add('drag')}};composer.ondragleave=()=>composer.classList.remove('drag');composer.ondrop=e=>{composer.classList.remove('drag');if(e.dataTransfer?.files?.length){e.preventDefault();addFiles(e.dataTransfer.files)}};
-$$('.right-tab').forEach(b=>b.onclick=()=>{state.rightTab=b.dataset.tab;$$('.right-tab').forEach(x=>x.classList.toggle('active',x===b));renderInspector()});$('#closeTerminalBtn').onclick=()=>toggleTerminal(false);$('#externalTerminalBtn').onclick=()=>openExternalTerminal();$('#terminalInput').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){runTerminalCommand(e.target.value.trim());e.target.value=''}};
-$('#settingsBackBtn').onclick=closeSettings;$('#clearApprovalRulesBtn').onclick=async()=>{if(!confirm(tx('Alle dauerhaften Freigaben wirklich löschen?')))return;state.settings.approval_rules=[];await saveSettings(true);renderApprovalRules()};$('#scanToolsBtn').onclick=()=>loadToolInventory(true);$('#diagnoseADBBtn').onclick=()=>diagnoseTool('adb');$$('.settings-nav-btn').forEach(b=>b.onclick=()=>{location.hash=`settings/${b.dataset.settings}`;showSettingsPanel(b.dataset.settings)});$('#settingsSearch').oninput=applySettingsSearch;$('#saveSettingsBtn').onclick=()=>saveSettings(false);$('#setLanguage').onchange=e=>{applyLanguage(e.target.value==='auto'?(state.status?.system_language||navigator.language):e.target.value);renderAll(true);localizeUI(document.body)};$('#standardPermissions').onchange=e=>{if(e.target.checked){$('#fullAccess').checked=false;$('#setApproval').value='balanced';$('#setSandbox').value='project'}};$('#fullAccess').onchange=e=>{if(e.target.checked){$('#standardPermissions').checked=false;$('#setApproval').value='dangerous';$('#setSandbox').value='unrestricted'}};['setTheme','setAccent','setBackground','setForeground','setUIFont','setCodeFont','setTerminalDock'].forEach(id=>$('#'+id).oninput=()=>{try{const c=collectSettings();applyAppearance(c)}catch{}});
+$$('.right-tab').forEach(b=>b.onclick=()=>{state.rightTab=b.dataset.tab;$$('.right-tab').forEach(x=>x.classList.toggle('active',x===b));renderInspector()});$$('.overview-rail-btn[data-rail]').forEach(b=>b.onclick=()=>{const target=b.dataset.rail;if(target==='terminal'){toggleTerminal();return}state.rightTab=target;$$('.right-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===target));renderInspector()});$('#closeTerminalBtn').onclick=()=>toggleTerminal(false);$('#externalTerminalBtn').onclick=()=>openExternalTerminal();$('#terminalInput').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){runTerminalCommand(e.target.value.trim());e.target.value=''}};
+$('#settingsBackBtn').onclick=closeSettings;$('#clearApprovalRulesBtn').onclick=async()=>{if(!confirm(tx('Alle dauerhaften Freigaben wirklich löschen?')))return;state.settings.approval_rules=[];state.settings.auto_approve_projects=[];await saveSettings(true);renderApprovalRules()};$('#scanToolsBtn').onclick=()=>loadToolInventory(true);$('#diagnoseADBBtn').onclick=()=>diagnoseTool('adb');$$('.settings-nav-btn').forEach(b=>b.onclick=()=>{location.hash=`settings/${b.dataset.settings}`;showSettingsPanel(b.dataset.settings)});$('#settingsSearch').oninput=applySettingsSearch;$('#saveSettingsBtn').onclick=()=>saveSettings(false);$('#setLanguage').onchange=e=>{applyLanguage(e.target.value==='auto'?(state.status?.system_language||navigator.language):e.target.value);renderAll(true);localizeUI(document.body)};$('#standardPermissions').onchange=e=>{if(e.target.checked){$('#fullAccess').checked=false;$('#setApproval').value='balanced';$('#setSandbox').value='project'}};$('#fullAccess').onchange=e=>{if(e.target.checked){$('#standardPermissions').checked=false;$('#setApproval').value='dangerous';$('#setSandbox').value='unrestricted'}};['setTheme','setAccent','setBackground','setForeground','setUIFont','setCodeFont','setTerminalDock'].forEach(id=>$('#'+id).oninput=()=>{try{const c=collectSettings();applyAppearance(c)}catch{}});
 $('#setEditingEngine').onchange=updateEngineSettingsVisibility;$('#engineStatusBtn').onclick=loadEngineStatus;$('#engineInstallBtn').onclick=()=>runEngineSetup('install');$('#engineLoginBtn').onclick=()=>runEngineSetup('login');$('#engineTestBtn').onclick=()=>runEngineSetup('test');$('#engineUndoBtn').onclick=()=>runEngineSetup('undo');$('#exportConfigBtn').onclick=exportConfig;$('#importConfigBtn').onclick=()=>$('#importConfigInput').click();$('#importConfigInput').onchange=e=>{if(e.target.files[0])importConfig(e.target.files[0]);e.target.value=''};$('#testMCPBtn').onclick=testMCP;$('#refreshMCPBtn').onclick=()=>loadMCPStatuses(false);$('#openSSHBtn').onclick=()=>{const a=$('#sshAlias').value.trim();if(a)openExternalTerminal(`ssh ${a}`)};$('#settingsGitOverviewBtn').onclick=()=>{closeSettings();showGit()};$('#settingsTerminalBtn').onclick=()=>openExternalTerminal();$('#listWorktreesBtn').onclick=runWorktreeList;$('#createWorktreeBtn').onclick=createWorktree;
 $$('.menu-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.menu,open=state.menu===id;closeMenus();if(!open){state.menu=id;b.classList.add('open');$('#menu-'+id).classList.remove('hidden')}});$$('.menu-item').forEach(b=>b.onclick=()=>handleMenuAction(b.dataset.action));document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))closeMenus();if(!e.target.closest('#attachMenu')&&!e.target.closest('#attachBtn'))$('#attachMenu').classList.add('hidden');if(!e.target.closest('#contextMenu')&&!e.target.closest('.project-more')&&!e.target.closest('.thread-more')&&!e.target.closest('#threadMenuBtn'))closeContextMenu()});
 $('#backBtn').onclick=()=>history.back();$('#forwardBtn').onclick=()=>history.forward();$('#topRemotePairBtn').onclick=()=>showRemotePairing();window.onhashchange=()=>{const m=location.hash.match(/^#settings\/(.+)$/);if(m)showSettingsPanel(m[1]);else if(!$('#settingsScreen').classList.contains('hidden'))closeSettings()};

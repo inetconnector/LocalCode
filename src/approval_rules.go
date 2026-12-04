@@ -244,3 +244,119 @@ func (s *AppState) addApprovalRule(project string, action AgentAction, scope str
 	}
 	return rule, nil
 }
+
+func normalizeProjectPathKey(project string) string {
+	trimmed := strings.TrimSpace(project)
+	if trimmed == "" {
+		return ""
+	}
+	if abs, err := filepath.Abs(trimmed); err == nil {
+		trimmed = abs
+	}
+	return filepath.Clean(trimmed)
+}
+
+func normalizeAutoApproveProjects(projects []string) []string {
+	if len(projects) == 0 {
+		return []string{}
+	}
+	seen := make(map[string]bool, len(projects))
+	out := make([]string, 0, len(projects))
+	for _, raw := range projects {
+		clean := normalizeProjectPathKey(raw)
+		if clean == "" {
+			continue
+		}
+		key := strings.ToLower(clean)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, clean)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func isProjectAutoApproved(cfg Config, project string) bool {
+	target := normalizeProjectPathKey(project)
+	if target == "" || len(cfg.AutoApproveProjects) == 0 {
+		return false
+	}
+	for _, p := range cfg.AutoApproveProjects {
+		if strings.EqualFold(normalizeProjectPathKey(p), target) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *AppState) setProjectAutoApprove(project string, enabled bool) ([]string, error) {
+	target := normalizeProjectPathKey(project)
+	if target == "" {
+		return nil, errors.New("project path is empty")
+	}
+	var updated []string
+	_, err := s.mutateConfig(func(cfg *Config) error {
+		next := make([]string, 0, len(cfg.AutoApproveProjects)+1)
+		for _, p := range cfg.AutoApproveProjects {
+			clean := normalizeProjectPathKey(p)
+			if clean == "" || strings.EqualFold(clean, target) {
+				continue
+			}
+			next = append(next, clean)
+		}
+		if enabled {
+			next = append(next, target)
+		}
+		cfg.AutoApproveProjects = normalizeAutoApproveProjects(next)
+		updated = append([]string(nil), cfg.AutoApproveProjects...)
+		return nil
+	})
+	return updated, err
+}
+
+func (s *AppState) resetProjectApprovals(project string, resetAll bool) (int, []string, error) {
+	target := normalizeProjectPathKey(project)
+	if !resetAll && target == "" {
+		return 0, nil, errors.New("project path is empty")
+	}
+	removedRules := 0
+	var updated []string
+	_, err := s.mutateConfig(func(cfg *Config) error {
+		if resetAll {
+			cfg.AutoApproveProjects = []string{}
+			kept := make([]ApprovalRule, 0, len(cfg.ApprovalRules))
+			for _, r := range cfg.ApprovalRules {
+				if strings.EqualFold(strings.TrimSpace(r.Scope), "project") {
+					removedRules++
+					continue
+				}
+				kept = append(kept, r)
+			}
+			cfg.ApprovalRules = normalizeApprovalRules(kept)
+		} else {
+			nextProjects := make([]string, 0, len(cfg.AutoApproveProjects))
+			for _, p := range cfg.AutoApproveProjects {
+				clean := normalizeProjectPathKey(p)
+				if clean == "" || strings.EqualFold(clean, target) {
+					continue
+				}
+				nextProjects = append(nextProjects, clean)
+			}
+			cfg.AutoApproveProjects = normalizeAutoApproveProjects(nextProjects)
+			kept := make([]ApprovalRule, 0, len(cfg.ApprovalRules))
+			for _, r := range cfg.ApprovalRules {
+				if strings.EqualFold(strings.TrimSpace(r.Scope), "project") && strings.EqualFold(normalizeProjectPathKey(r.Project), target) {
+					removedRules++
+					continue
+				}
+				kept = append(kept, r)
+			}
+			cfg.ApprovalRules = normalizeApprovalRules(kept)
+		}
+		updated = append([]string(nil), cfg.AutoApproveProjects...)
+		return nil
+	})
+	return removedRules, updated, err
+}

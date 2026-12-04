@@ -143,6 +143,7 @@ type Config struct {
 	AllowedRoots           []string          `json:"allowed_roots"`
 	BlockedCommandPatterns []string          `json:"blocked_command_patterns"`
 	ApprovalRules          []ApprovalRule    `json:"approval_rules"`
+	AutoApproveProjects    []string          `json:"auto_approve_projects,omitempty"`
 	MCPServers             []MCPServerConfig `json:"mcp_servers"`
 
 	// Desktop UI and workflow preferences. These values are persisted and
@@ -233,7 +234,10 @@ type SwarmSubagentEntry struct {
 }
 
 type Status struct {
+	App                   string               `json:"app"`
 	Version               string               `json:"version"`
+	CurrentThread         string               `json:"current_thread,omitempty"`
+	Capabilities          []string             `json:"capabilities,omitempty"`
 	OllamaOnline          bool                 `json:"ollama_online"`
 	OllamaURL             string               `json:"ollama_url,omitempty"`
 	OllamaError           string               `json:"ollama_error,omitempty"`
@@ -346,6 +350,7 @@ type AppState struct {
 	PendingRemotePairings map[string]*PendingRemotePairing
 	SwarmWave             int
 	SwarmAgents           []SwarmSubagentEntry
+	RunProgress           *RunProgressState
 	PTY                   *PTYManager
 	LockscreenTokens      *LockscreenActionTokenManager
 	RelayPairing          *ActiveRelayPairingState

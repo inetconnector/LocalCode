@@ -95,6 +95,7 @@ func defaultMissionGitReadOnlyRunner(ctx context.Context, args ...string) ([]byt
 		return nil, errMissionGitUnavailable
 	}
 	cmd := exec.CommandContext(ctx, gitPath, args...)
+	hideCommandWindow(cmd)
 	return cmd.Output()
 }
 

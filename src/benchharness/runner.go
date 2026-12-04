@@ -264,6 +264,7 @@ func runCommand(parent context.Context, dir, name, kind string, required bool, c
 func gitOutput(ctx context.Context, repo string, args ...string) (string, error) {
 	cmdArgs := append([]string{"-C", repo}, args...)
 	cmd := exec.CommandContext(ctx, "git", cmdArgs...)
+	prepareBenchmarkCommand(cmd)
 	data, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(data), fmt.Errorf("git %s: %w: %s", strings.Join(args, " "), err, strings.TrimSpace(string(data)))
