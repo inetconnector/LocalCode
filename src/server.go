@@ -230,7 +230,10 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	cfg := s.state.Config
 	swarmWave, swarmActive, swarmAgents := s.state.snapshotSwarmRosterLocked()
 	st := Status{
+		App:                   "localcode",
 		Version:               version,
+		CurrentThread:         s.state.CurrentThread,
+		Capabilities:          []string{"chat", "code_edit", "pty", "mission_recovery", "swarm", "mica_ffi"},
 		EditingEngine:         cfg.EditingEngine,
 		OllamaOnline:          err == nil,
 		OllamaURL:             s.state.Ollama.BaseURL,

@@ -98,8 +98,8 @@ func defaultMCPServers() []MCPServerConfig {
 		},
 		{
 			Name: "nomamica", DisplayName: "NomaMica Air-Gapped MCP", Description: "Air-Gapped NomaMica MCP-Server für deklarative NMKP-Wissenspakete, Beweisgraphen, SMT-Konsistenz und Verifikations-Audit.",
-			Enabled: false, Transport: "stdio", Preset: "nomamica", Command: "python", Args: []string{"-m", "nomamica.cli", "mcp-serve"},
-			Env: map[string]string{"PYTHONIOENCODING": "utf-8"}, TimeoutSec: 120,
+			Enabled: false, Transport: "stdio", Preset: "nomamica", Command: "python", Args: []string{"-m", "agentos.coding.mcp_server"},
+			Env: map[string]string{"PYTHONIOENCODING": "utf-8", "NOMAMICA_MCP_PROFILE": "airgapped"}, TimeoutSec: 120,
 		},
 	}
 }

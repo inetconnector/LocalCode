@@ -97,6 +97,9 @@ func syncSwarmRosterToAgentOS(project string, wave int, agents []SwarmSubagentEn
 		return
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if envTok := strings.TrimSpace(os.Getenv("AGENTOS_API_SECRET")); envTok != "" {
+		req.Header.Set("X-AgentOS-Token", envTok)
+	}
 	client := &http.Client{Timeout: 900 * time.Millisecond}
 	resp, err := client.Do(req)
 	if err == nil && resp != nil {

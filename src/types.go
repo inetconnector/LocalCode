@@ -234,7 +234,10 @@ type SwarmSubagentEntry struct {
 }
 
 type Status struct {
+	App                   string               `json:"app"`
 	Version               string               `json:"version"`
+	CurrentThread         string               `json:"current_thread,omitempty"`
+	Capabilities          []string             `json:"capabilities,omitempty"`
 	OllamaOnline          bool                 `json:"ollama_online"`
 	OllamaURL             string               `json:"ollama_url,omitempty"`
 	OllamaError           string               `json:"ollama_error,omitempty"`

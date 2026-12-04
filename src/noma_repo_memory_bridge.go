@@ -51,6 +51,8 @@ type RepoTMSBinding struct {
 	Status         string `json:"status"` // ACTIVE | STALE
 	DriftMessageEN string `json:"drift_message_en,omitempty"`
 	DriftMessageDE string `json:"drift_message_de,omitempty"`
+	DriftReasonEN  string `json:"drift_reason_en,omitempty"`
+	DriftReasonDE  string `json:"drift_reason_de,omitempty"`
 }
 
 type RepoInvariantEntry struct {

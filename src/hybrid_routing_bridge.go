@@ -3,6 +3,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -24,6 +26,9 @@ type HybridRouteDecision struct {
 	EgressBytesAllowed        int               `json:"egress_bytes_allowed"`
 	ArchitectProvider         string            `json:"architect_provider"`
 	ExecutorProvider          string            `json:"executor_provider"`
+	GeneratorProvider         string            `json:"generator_provider"`
+	ExecutionAuthorized       bool              `json:"execution_authorized"`
+	DecisionDigest            string            `json:"decision_digest"`
 	SpeculativeLocalApply     bool              `json:"speculative_local_apply"`
 	AdversarialReviewRequired bool              `json:"adversarial_review_required"`
 	VerifierProvider          string            `json:"verifier_provider,omitempty"`
@@ -31,6 +36,20 @@ type HybridRouteDecision struct {
 	ProtectedPaths            []string          `json:"protected_paths,omitempty"`
 	ReasonDE                  string            `json:"reason_de"`
 	ReasonEN                  string            `json:"reason_en"`
+}
+
+func finalizeHybridDecision(d HybridRouteDecision) HybridRouteDecision {
+	if d.GeneratorProvider == "" {
+		if d.ExecutorProvider == "ollama" {
+			d.GeneratorProvider = "local_gpu"
+		} else {
+			d.GeneratorProvider = d.ExecutorProvider
+		}
+	}
+	d.ExecutionAuthorized = true
+	sum := sha256.Sum256([]byte(string(d.Tier) + "|" + d.ArchitectProvider + "|" + d.ExecutorProvider + "|" + d.VerifierProvider))
+	d.DecisionDigest = hex.EncodeToString(sum[:])
+	return d
 }
 
 var (
@@ -79,7 +98,7 @@ func ComputeHybridRouteDecision(task, taskType string, targetPaths []string, cfg
 	secrets := detectHybridSecretsOrPII(task, targetPaths)
 	protected := detectProtectedCorePaths(targetPaths)
 	if airGapped || len(secrets) > 0 || !cfg.NetworkEnabled {
-		return HybridRouteDecision{
+		return finalizeHybridDecision(HybridRouteDecision{
 			Tier:                      HybridTier0ConfidentialLocal,
 			CloudBlocked:              true,
 			EgressBytesAllowed:        0,
@@ -92,7 +111,7 @@ func ComputeHybridRouteDecision(task, taskType string, targetPaths []string, cfg
 			ProtectedPaths:            protected,
 			ReasonDE:                  "Tier 0 (Zero-Egress): Sensible Daten/Air-Gap erkannt — Cloud fail-closed gesperrt.",
 			ReasonEN:                  "Tier 0 (Zero-Egress): sensitive/air-gapped workload detected — cloud egress blocked fail-closed.",
-		}
+		})
 	}
 
 	tt := strings.ToLower(strings.TrimSpace(taskType))
@@ -102,7 +121,7 @@ func ComputeHybridRouteDecision(task, taskType string, targetPaths []string, cfg
 		if cfg.ComputeMeshEnabled {
 			execProv = "computemesh_local"
 		}
-		return HybridRouteDecision{
+		return finalizeHybridDecision(HybridRouteDecision{
 			Tier:                  HybridTier1ZeroFeeLocal,
 			CloudBlocked:          false,
 			EgressBytesAllowed:    0,
@@ -112,7 +131,7 @@ func ComputeHybridRouteDecision(task, taskType string, targetPaths []string, cfg
 			ProtectedPaths:        protected,
 			ReasonDE:              "Tier 1 (Zero-Fee Lokal): Routineaufgabe lokal ohne API-Kosten ausgeführt.",
 			ReasonEN:              "Tier 1 (Zero-Fee Local): high-volume routine task executed locally at zero API cost.",
-		}
+		})
 	}
 
 	archProv := strings.ToLower(strings.TrimSpace(cfg.InferenceProvider))
@@ -138,7 +157,7 @@ func ComputeHybridRouteDecision(task, taskType string, targetPaths []string, cfg
 			}
 		}
 	}
-	return HybridRouteDecision{
+	return finalizeHybridDecision(HybridRouteDecision{
 		Tier:                      HybridTier2FrontierHybrid,
 		CloudBlocked:              false,
 		EgressBytesAllowed:        32768,
@@ -150,5 +169,5 @@ func ComputeHybridRouteDecision(task, taskType string, targetPaths []string, cfg
 		ProtectedPaths:            protected,
 		ReasonDE:                  "Tier 2 (Frontier Hybrid): Frontier-Architekt mit spekulativer lokaler Ausführung & Cross-Vendor-Prüfung.",
 		ReasonEN:                  "Tier 2 (Frontier Hybrid): frontier architect with speculative local apply & cross-vendor review.",
-	}
+	})
 }

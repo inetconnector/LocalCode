@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -496,16 +497,28 @@ func mirrorProgressToSuite(snap *RunProgressState) {
 	if err != nil {
 		return
 	}
+	agentosBase := strings.TrimRight(strings.TrimSpace(os.Getenv("AGENTOS_URL")), "/")
+	if agentosBase == "" {
+		agentosBase = "http://127.0.0.1:8000"
+	}
+	nomaBase := strings.TrimRight(strings.TrimSpace(os.Getenv("NOMA_BRIDGE_URL")), "/")
+	if nomaBase == "" {
+		nomaBase = "http://127.0.0.1:9090"
+	}
+	agentosSecret := strings.TrimSpace(os.Getenv("AGENTOS_API_SECRET"))
 	client := &http.Client{Timeout: 650 * time.Millisecond}
 	for _, endpoint := range []string{
-		"http://127.0.0.1:8000/v1/progress",
-		"http://127.0.0.1:9090/api/progress/sync",
+		agentosBase + "/v1/progress",
+		nomaBase + "/api/progress/sync",
 	} {
 		req, reqErr := http.NewRequest(http.MethodPost, endpoint, bytes.NewReader(raw))
 		if reqErr != nil {
 			continue
 		}
 		req.Header.Set("Content-Type", "application/json")
+		if agentosSecret != "" && strings.HasPrefix(endpoint, agentosBase) {
+			req.Header.Set("X-AgentOS-Token", agentosSecret)
+		}
 		resp, doErr := client.Do(req)
 		if doErr == nil && resp != nil && resp.Body != nil {
 			_ = resp.Body.Close()

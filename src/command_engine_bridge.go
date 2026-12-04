@@ -126,6 +126,14 @@ func (s *Server) handleCommandEngineProxy(w http.ResponseWriter, r *http.Request
 	if auth := strings.TrimSpace(r.Header.Get("Authorization")); auth != "" {
 		req.Header.Set("Authorization", auth)
 	}
+	if tok := strings.TrimSpace(r.Header.Get("X-AgentOS-Token")); tok != "" {
+		req.Header.Set("X-AgentOS-Token", tok)
+	} else if envTok := strings.TrimSpace(os.Getenv("AGENTOS_API_SECRET")); envTok != "" {
+		req.Header.Set("X-AgentOS-Token", envTok)
+	}
+	if apiKey := strings.TrimSpace(r.Header.Get("X-API-Key")); apiKey != "" {
+		req.Header.Set("X-API-Key", apiKey)
+	}
 
 	client := &http.Client{
 		Timeout: 15 * time.Second,
