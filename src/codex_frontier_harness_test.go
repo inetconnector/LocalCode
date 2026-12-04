@@ -117,7 +117,7 @@ func TestRunGenericProjectRuntimeVerificationRealHeadlessBrowser(t *testing.T) {
 		t.Skip("headless browser or node not installed in environment")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 
 	// 1. Broken web app MUST fail runtime verification

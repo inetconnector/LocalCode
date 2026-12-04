@@ -86,6 +86,9 @@ async function run() {
     '--disable-gpu',
     '--no-sandbox',
     '--disable-dev-shm-usage',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--disable-extensions',
     '--autoplay-policy=no-user-gesture-required',
     '--remote-debugging-port=' + port,
     '--user-data-dir=' + userDataDir,
@@ -107,7 +110,7 @@ async function run() {
 
   try {
     let wsUrl = '';
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 120; i++) {
       try {
         const res = await fetch('http://127.0.0.1:' + port + '/json/list');
         const list = await res.json();
@@ -445,7 +448,7 @@ func verifyWebAppHeadless(ctx context.Context, project, webEntry string, report 
 	_ = scriptFile.Close()
 	defer os.Remove(scriptPath)
 
-	vctx, cancel := context.WithTimeout(ctx, 35*time.Second)
+	vctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(vctx, "node", scriptPath, browserBin, targetURL, screenshotFile)
 	hideCommandWindow(cmd)

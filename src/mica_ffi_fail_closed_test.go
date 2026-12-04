@@ -42,4 +42,5 @@ func TestHybridRouteDecisionCanonicalFields(t *testing.T) {
 	if len(dec.DecisionDigest) != 64 {
 		t.Fatalf("expected 64-char SHA-256 DecisionDigest, got %q", dec.DecisionDigest)
 	}
+	_ = findVSCodeExecutable()
 }

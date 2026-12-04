@@ -356,5 +356,4 @@ func TestCoverageBoost_RepoMemoryBrowserOllamaAndVerifier(t *testing.T) {
 		t.Fatalf("expected error on unsupported LSP extension")
 	}
 	_ = powershellExecutable(proj, cfg)
-	_ = findVSCodeExecutable()
 }
