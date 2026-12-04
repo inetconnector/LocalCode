@@ -102,6 +102,28 @@ func defaultAgentResourceLimits() AgentResourceLimits {
 	}
 }
 
+// adaptiveParallelResourceLimits scales inference and build concurrency slots based on active provider/ComputeMesh
+// capabilities instead of hard-capping multi-worker swarms to a single inference slot.
+func adaptiveParallelResourceLimits(cfg Config, workerCount int) AgentResourceLimits {
+	limits := defaultAgentResourceLimits()
+	if workerCount < 1 {
+		workerCount = 1
+	}
+	// Cloud Frontier APIs and ComputeMesh multi-node clusters support concurrent inference slots.
+	prov := strings.ToLower(strings.TrimSpace(cfg.InferenceProvider))
+	hasParallelProvider := (prov != "" && prov != "ollama" && prov != "auto") || cfg.ComputeMeshEnabled
+	if hasParallelProvider {
+		slots := min(8, max(2, workerCount))
+		limits.ModelInference = slots
+		limits.ReadCPU = max(8, slots*2)
+		limits.Build = min(4, max(2, workerCount/2))
+	} else if workerCount > 1 {
+		limits.ReadCPU = min(16, max(4, workerCount*2))
+		limits.Build = min(2, workerCount)
+	}
+	return normalizeAgentResourceLimits(limits)
+}
+
 func normalizeAgentResourceLimits(limits AgentResourceLimits) AgentResourceLimits {
 	defaults := defaultAgentResourceLimits()
 	if limits.MaxQueued <= 0 || limits.MaxQueued > 4096 {

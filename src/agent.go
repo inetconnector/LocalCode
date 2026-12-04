@@ -33,6 +33,11 @@ type AgentAction struct {
 	Height              int            `json:"height,omitempty"`
 	Line                int            `json:"line,omitempty"`
 	Character           int            `json:"character,omitempty"`
+	StartLine           int            `json:"start_line,omitempty"`
+	EndLine             int            `json:"end_line,omitempty"`
+	Regex               bool           `json:"regex,omitempty"`
+	Glob                string         `json:"glob,omitempty"`
+	ContextLines        int            `json:"context_lines,omitempty"`
 	URL                 string         `json:"url,omitempty"`
 	MaxResults          int            `json:"max_results,omitempty"`
 	Server              string         `json:"server,omitempty"`
@@ -77,6 +82,11 @@ type orderedActionSchemaProperties struct {
 	Name          map[string]any `json:"name"`
 	Line          map[string]any `json:"line"`
 	Character     map[string]any `json:"character"`
+	StartLine     map[string]any `json:"start_line"`
+	EndLine       map[string]any `json:"end_line"`
+	Regex         map[string]any `json:"regex"`
+	Glob          map[string]any `json:"glob"`
+	ContextLines  map[string]any `json:"context_lines"`
 	Task          map[string]any `json:"task"`
 	Skill         map[string]any `json:"skill"`
 	Resource      map[string]any `json:"resource"`
@@ -109,7 +119,7 @@ var actionSchema = map[string]any{
 	"type": "object",
 	"properties": orderedActionSchemaProperties{
 		Action: map[string]any{"type": "string", "enum": []string{
-			"list_files", "read_file", "search_text", "lsp", "replace_text", "apply_patch", "write_file", "delete_file", "create_svg_asset", "create_image_asset", "generate_image_asset", "convert_image_asset", "render_asset",
+			"list_files", "read_file", "search_text", "file_outline", "lsp", "replace_text", "apply_patch", "write_file", "delete_file", "create_svg_asset", "create_image_asset", "generate_image_asset", "convert_image_asset", "render_asset",
 			"project_info", "subagent_analyze", "command_list", "command_read", "build_project", "deploy_android", "adb_action", "engine_edit", "engine_repo_map", "engine_lint", "engine_test", "aider_edit", "aider_repo_map", "aider_lint", "aider_test", "discover_tool", "tool_inventory", "run_tool", "run_command", "open_terminal", "copy_path", "move_path", "git", "git_commit", "web_search", "web_fetch",
 			"browser_navigate", "browser_inspect", "browser_click", "browser_type", "browser_screenshot", "browser_extract",
 			"desktop_list_windows", "desktop_inspect", "desktop_click", "desktop_type", "desktop_screenshot",
@@ -132,6 +142,11 @@ var actionSchema = map[string]any{
 		Name:          map[string]any{"type": "string"},
 		Line:          map[string]any{"type": "integer", "minimum": 1},
 		Character:     map[string]any{"type": "integer", "minimum": 1},
+		StartLine:     map[string]any{"type": "integer", "minimum": 1},
+		EndLine:       map[string]any{"type": "integer", "minimum": 1},
+		Regex:         map[string]any{"type": "boolean"},
+		Glob:          map[string]any{"type": "string"},
+		ContextLines:  map[string]any{"type": "integer", "minimum": 0, "maximum": 5},
 		Task:          map[string]any{"type": "string"},
 		Skill:         map[string]any{"type": "string"},
 		Resource:      map[string]any{"type": "string"},
@@ -243,8 +258,8 @@ Arbeitsweise:
 - ask_user nur, wenn eine echte Entscheidung, ein Implementierungsplan zur Genehmigung oder eine interaktive Benutzeraktion blockiert.
 
 Werkzeuge:
-- list_files, read_file, search_text
-- lsp(name,path,line,character,query) für read-only Definitionen/Referenzen/Symbole/Hover/Implementierungen/Call-Hierarchy
+- list_files, file_outline(path) für schnelle Symbolübersicht, read_file(path,start_line,end_line) mit exakten Zeilennummern, search_text(query,path,regex,glob,context_lines)
+- lsp(name|subaction,path,line,character,query) für read-only Diagnostics/Definitionen/Referenzen/Symbole/Hover/Implementierungen/Call-Hierarchy
 - replace_text, apply_patch(patch), write_file, delete_file
 - create_svg_asset(path,content) für validierte lokale SVG-/Icon-Ressourcen
 - create_image_asset(path,content) für validierte lokale PNG/JPG/GIF/WebP/ICO/BMP-Ressourcen aus Data-URL/Base64
@@ -1107,10 +1122,15 @@ func (s *AppState) runAgent(ctx context.Context, runID, project, model, userMess
 	if strings.TrimSpace(promptCfg.OllamaURL) == "" && s != nil && s.Ollama != nil && strings.TrimSpace(s.Ollama.BaseURL) != "" {
 		promptCfg.OllamaURL = s.Ollama.BaseURL
 	}
-	compactLocal := isLocalOllamaURL(promptCfg.OllamaURL) || effectiveCompactionContextLength(promptCfg) <= 12288
+	effCtx := effectiveCompactionContextLength(promptCfg)
+	compactLocal := effCtx <= 12288
 	if compactLocal {
 		instructions = truncateText(instructions, 2200)
 		tree = truncateText(tree, 1200)
+	} else if isLocalOllamaURL(promptCfg.OllamaURL) {
+		// 16k-32k local models (e.g. 16GB VRAM RTX 3080 + Flash Attention + Q8_0 KV): generous structured budget
+		instructions = truncateText(instructions, 6000)
+		tree = truncateText(tree, 3000)
 	}
 	if nomaPlan := runNomaMicaSuitePreflight(ctx, s, project, effectiveTask, cfg); nomaPlan != "" {
 		instructions += nomaPlan
@@ -1138,15 +1158,24 @@ func (s *AppState) runAgent(ctx context.Context, runID, project, model, userMess
 	automationHint := taskAutomationHint(effectiveTask)
 	qualityHint := taskQualityHint(effectiveTask)
 	gitCtx := gitContextForTask(project, cfg, effectiveTask)
-	repoMapBudget := 2400
+	repoMapBudget := 3600
 	if compactLocal {
 		gitCtx = truncateText(gitCtx, 700)
 		recentContext = truncateText(recentContext, 900)
-		repoMapBudget = 900
+		repoMapBudget = 1200
+	} else if isLocalOllamaURL(promptCfg.OllamaURL) {
+		gitCtx = truncateText(gitCtx, 1600)
+		recentContext = truncateText(recentContext, 2000)
+		repoMapBudget = 3200
 	}
 	repoMapBlock := ""
-	if repoMap := strings.TrimSpace(BuildFrontierRepoMap(project, 40, repoMapBudget)); repoMap != "" {
+	if repoMap := strings.TrimSpace(BuildFrontierRepoMap(project, 60, repoMapBudget)); repoMap != "" {
 		repoMapBlock = "\n\nREPO-MAP (SYMBOLINDEX):\n" + repoMap
+	}
+	if repoMem, memErr := LoadLocalCodeRepoMemory(project); memErr == nil && repoMem != nil {
+		if formatted := strings.TrimSpace(repoMem.FormatPromptContext("de")); formatted != "" {
+			repoMapBlock += "\n\n" + truncateText(formatted, 1200)
+		}
 	}
 	messages := []OllamaMessage{{Role: "system", Content: systemPrompt}, {Role: "user", Content: fmt.Sprintf("PROJEKT: %s\n\n%s\n\nPROJEKTDOKUMENTE:\n%s\n\nPROJEKTSTRUKTUR:\n%s%s\n\nGIT-KONTEXT:\n%s%s\n\nAUFGABE:\n%s%s\n\n%s%s", filepath.Base(project), capabilityContext, instructions, tree, repoMapBlock, gitCtx, recentContext, effectiveTask, attachmentContext, qualityHint, automationHint)}}
 	s.AddEvent(UIEvent{Type: "status", Message: localizeConfigText(cfg, "Arbeite...", "Working..."), Detail: model})
@@ -1289,7 +1318,7 @@ func (s *AppState) runAgentContinuation(ctx context.Context, runID, project, mod
 	runAfterHook = outcome == "done"
 }
 
-func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model string, messages []OllamaMessage, cfg Config, previousQuestion, originalTask string) string {
+func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model string, messages []OllamaMessage, cfg Config, previousQuestion, originalTask string) (loopOutcome string) {
 	maxSteps := cfg.MaxAgentSteps
 	unlimitedSteps := maxSteps <= 0
 	if !unlimitedSteps {
@@ -1304,6 +1333,13 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 	const hardSafetyStepCeiling = 500
 	stagnationSteps := 0
 	intent := classifyTaskIntent(originalTask)
+	s.initRunProgress(runID, originalTask, intent, cfg)
+	defer func() {
+		if loopOutcome == "" {
+			loopOutcome = "done"
+		}
+		s.finishRunProgress(loopOutcome, cfg)
+	}()
 	if intent.Kind == "image_query" {
 		if analysis := extractImageAnalysisFromMessages(messages); analysis != "" {
 			s.mu.Lock()
@@ -1320,6 +1356,13 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 	failedRunSinceEdit := map[string]int{}
 	writesByPath := map[string]int{}
 	changedPaths := map[string]bool{}
+	if intent.Kind == "edit" && strings.TrimSpace(project) != "" {
+		repoMap := buildLiveWorkspaceRepoMap(project)
+		messages = append(messages, OllamaMessage{
+			Role:    "system",
+			Content: frontierSelfDesignGuidance() + "\n\n" + repoMap,
+		})
+	}
 	changedSinceVerification := false
 	lastVerificationFailed := false
 	lastCompletionGuardBlocked := false
@@ -1353,7 +1396,7 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 		return len(items) > 0
 	}
 	var nomaBlueprint *nomaArchitecturePlan
-	if discoverNomaMicaRoot(project) != "" && shouldDeriveNomaArchitectureBlueprint(project, originalTask, intent) {
+	if shouldDeriveNomaArchitectureBlueprint(project, originalTask, intent) {
 		s.setRunPhase(runID, "model")
 		s.AddEvent(UIEvent{
 			Type:    "progress",
@@ -1362,6 +1405,33 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 			Detail:  localizeConfigText(cfg, "NOMA × MICA × AgentOS · Architekturplanung", "NOMA × MICA × AgentOS · Architecture planning"),
 		})
 		nomaBlueprint = s.nomaPlanProjectArchitecture(ctx, model, project, originalTask, cfg)
+		if nomaBlueprint != nil && len(nomaBlueprint.Modules) > 0 {
+			wsPlan := WorkspacePlan{
+				TaskSummary:      truncateText(strings.TrimSpace(originalTask), 240),
+				ArchitectureNote: nomaBlueprint.Summary,
+				Steps:            make([]WorkspacePlanStep, 0, len(nomaBlueprint.Modules)+1),
+			}
+			for idx, mod := range nomaBlueprint.Modules {
+				wsPlan.Steps = append(wsPlan.Steps, WorkspacePlanStep{
+					ID:     fmt.Sprintf("mod-%d", idx+1),
+					Title:  mod.Path + " — " + mod.Role,
+					Status: "pending",
+				})
+			}
+			wsPlan.Steps = append(wsPlan.Steps, WorkspacePlanStep{
+				ID:     "verify-runtime",
+				Title:  "Run automated tests & live runtime verification",
+				Status: "pending",
+			})
+			_ = saveWorkspacePlan(project, wsPlan)
+			s.syncRunProgressBlueprint(nomaBlueprint, originalTask, intent, cfg)
+			if strings.TrimSpace(nomaBlueprint.ResearchBrief) != "" {
+				messages = append(messages, OllamaMessage{
+					Role:    "user",
+					Content: "VERBINDLICHE SELBST-ABGELEITETE PRODUKT- & ARCHITEKTURSPEZIFIKATION (SETZE ALLE PUNKTE VOLLSTÄNDIG UND AUTHENTISCH UM — KEIN MINIMAL-SKELETT!):\n" + nomaBlueprint.ResearchBrief,
+				})
+			}
+		}
 	}
 	for step := 1; (unlimitedSteps && step <= hardSafetyStepCeiling) || (!unlimitedSteps && step <= maxSteps); step++ {
 		if unlimitedSteps && stagnationSteps >= maxStagnationSteps {
@@ -1537,7 +1607,22 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 			repeatBlocks++
 			stagnationSteps++
 			s.AddEvent(UIEvent{Type: "warning", Message: localizeConfigText(cfg, "Wiederholtes Überschreiben derselben Datei blockiert", "Repeated rewrite of same file blocked"), Detail: action.Path, Action: action.Action, Path: action.Path})
-			messages = append(messages, OllamaMessage{Role: "user", Content: "SYSTEMHINWEIS: " + churnBlock})
+			messages = append(messages, OllamaMessage{Role: "assistant", Content: mustJSON(actionForModelContext(action, cfg))})
+			extraHint := churnBlock
+			if defects := validateWorkspaceBeforeFinish(project); len(defects) > 0 {
+				var dLines []string
+				for i, d := range defects {
+					if i >= 6 {
+						break
+					}
+					dLines = append(dLines, fmt.Sprintf("- [%s] %s: %s", d.Code, d.Path, d.Message))
+				}
+				extraHint += "\nAKTUELLE CODE-FEHLER IM WORKSPACE (BEHEBE DIESE JETZT, NICHT `" + action.Path + "`!):\n" + strings.Join(dLines, "\n")
+			}
+			if strings.TrimSpace(nomaDirective) != "" {
+				extraHint += "\nNÄCHSTER PFLICHTSCHRITT:\n" + truncateText(nomaDirective, 900)
+			}
+			messages = append(messages, OllamaMessage{Role: "user", Content: "SYSTEMHINWEIS: " + extraHint})
 			continue
 		}
 		if (action.Action == "run_tool" || action.Action == "run_command") && failedRunSinceEdit[signature] >= 2 {
@@ -1609,6 +1694,43 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 				}
 				verifierIssues := s.runAutomaticParallelVerifierSwarm(ctx, project, model, cfg, changedPaths)
 				issues = append(issues, verifierIssues...)
+				if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(model)), "test-") {
+					rtRep := RunGenericProjectRuntimeVerification(ctx, project, "")
+					if rtRep.ProjectType == "web" && rtRep.DistinctColors > 0 && rtRep.DistinctColors < 4 {
+						issues = append(issues, fmt.Sprintf("Datei `index.html` & `src/core.js`: Canvas rendert nur ein Minimal-Mockup (%d Farben — z. B. einzelnes Quadrat auf leerem Hintergrund). Implementiere und zeichne ALLE geforderten Layout-Elemente, Objekte, HUD und Interaktionen vollständig!", rtRep.DistinctColors))
+					}
+					if !rtRep.OK {
+						for _, d := range rtRep.CodeDefects {
+							issues = append(issues, "Code-Qualitätsfehler: "+d)
+						}
+						for _, pe := range rtRep.PageErrors {
+							issues = append(issues, "Browser-Laufzeitfehler (pageerror): "+pe)
+						}
+						for _, ce := range rtRep.ConsoleErrors {
+							issues = append(issues, "Browser-Konsolenfehler (console.error): "+ce)
+						}
+						for _, ne := range rtRep.NetworkErrors {
+							issues = append(issues, "HTTP/Asset-Fehler: "+ne)
+						}
+						if rtRep.ProjectType == "web" && !rtRep.RenderedNonBlank {
+							issues = append(issues, "Datei `index.html`: Web-App rendert leer (Canvas/DOM ohne sichtbaren Inhalt).")
+						}
+						if rtRep.ProjectType == "web" && !rtRep.MobileOverflowOK {
+							issues = append(issues, "Datei `index.html`: Mobiles Viewport-Layout (390px) läuft horizontal über! Korrigiere das CSS in `index.html` (`body { display: flex; flex-direction: column; align-items: center; max-width: 100vw; overflow-x: hidden; } canvas { width: 100%; max-width: 800px; height: auto; } .controls { flex-wrap: wrap; max-width: 100%; }`) — bearbeite NICHT die Testdatei dafür!")
+						}
+						if rtRep.TestsRan && !rtRep.TestsPassed {
+							issues = append(issues, "Automatisierte Tests fehlgeschlagen:\n"+truncateText(rtRep.TestOutput, 600))
+						}
+					} else if len(issues) == 0 {
+						markWorkspacePlanStepForPath(project, "verify-runtime", "done")
+						s.AddEvent(UIEvent{
+							Type:    "tool_result",
+							Action:  "verify_runtime",
+							Message: rtRep.Summary,
+							Detail:  rtRep.Summary + "\n" + buildLiveWorkspaceRepoMap(project),
+						})
+					}
+				}
 			}
 			if len(issues) > 0 {
 				supervisorBlocks++
@@ -1651,6 +1773,7 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 			}
 			s.AddEvent(UIEvent{Type: "agent_step", Message: stepMsg, Action: action.Action, Path: action.Path, Command: action.Command})
 		}
+		s.updateRunProgressForActionStart(action, cfg)
 		s.setRunPhase(runID, "tool:"+action.Action)
 		var projectHooks []HookDefinition
 		if agentToolHookEligible(action) {
@@ -1700,7 +1823,24 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 				}
 			}
 		}
-		result, done := s.handleAgentAction(ctx, project, action)
+		var result string
+		var done bool
+		if ClassifyToolBatchKind(action) == ToolBatchReadOnly {
+			batchActions := s.DrainQueuedReadOnlyBatch(ActionPair{Action: action})
+			if len(batchActions) > 1 {
+				batchResults := s.ExecuteToolActionBatch(ctx, project, batchActions)
+				result = FormatParallelBatchResults(batchResults, contextToolResultLimit(cfg))
+				for _, br := range batchResults {
+					if br.Done {
+						done = true
+					}
+				}
+			} else {
+				result, done = s.handleAgentAction(ctx, project, action)
+			}
+		} else {
+			result, done = s.handleAgentAction(ctx, project, action)
+		}
 		if done {
 			return "done"
 		}
@@ -1715,6 +1855,7 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 		completedActions[action.Action] = true
 		repeatBlocks = 0
 		toolFailed := agentToolResultFailed(result)
+		s.updateRunProgressForActionResult(action, !toolFailed, cfg)
 		if len(projectHooks) > 0 && agentToolHookEligible(action) {
 			postExit := 0
 			if toolFailed {
@@ -1750,6 +1891,35 @@ func (s *AppState) executeAgentLoop(ctx context.Context, runID, project, model s
 					s.AddEvent(UIEvent{Type: "warning", Message: localizeConfigText(cfg, "Hooks v2 OnTestFail fehlgeschlagen", "Hooks v2 OnTestFail failed"), Detail: truncateText(failErr.Error(), 12000), Action: "hook_v2_on_test_fail"})
 				}
 			}
+		}
+		if toolFailed && (action.Action == "run_command" || action.Action == "run_tool") {
+			var diag strings.Builder
+			diag.WriteString("\n\n[GENERIC TEST-FAILURE DIAGNOSTIC — ACTUAL WORKSPACE SYMBOLS & EXPORTS]:\n")
+			diag.WriteString(buildLiveWorkspaceRepoMap(project))
+			if entries, err := os.ReadDir(filepath.Join(project, "src")); err == nil {
+				for _, e := range entries {
+					if e.IsDir() || !strings.HasSuffix(strings.ToLower(e.Name()), ".js") {
+						continue
+					}
+					if raw, rErr := os.ReadFile(filepath.Join(project, "src", e.Name())); rErr == nil {
+						txt := string(raw)
+						if idx := strings.Index(txt, "module.exports"); idx >= 0 {
+							start := idx - 180
+							if start < 0 {
+								start = 0
+							}
+							diag.WriteString(fmt.Sprintf("\n--- src/%s exports ---\n%s\n", e.Name(), truncateText(txt[start:], 600)))
+						}
+					}
+				}
+			}
+			diag.WriteString("\nFIX-REGEL: Vergleiche den obigen Testfehler mit den TATSÄCHLICHEN Exporten und der Quelllogik.")
+			if strings.Contains(result, "src/") || strings.Contains(result, `src\`) {
+				diag.WriteString(" WICHTIG: Der Stacktrace verweist direkt auf `src/` — behebe den Bug in der Quell-Datei (`src/...`, z. B. fehlender `typeof localStorage !== 'undefined'`-Guard oder fehlerhafte Zustandslogik) statt blind die Testdatei umzuschreiben!")
+			} else if writesByPath["tests/core.test.js"] >= 2 || writesByPath["tests/engine.test.js"] >= 2 {
+				diag.WriteString(" WICHTIG: Du hast die Testdatei bereits mehrfach geändert, der Fehler bleibt bestehen. Prüfe jetzt die Quell-Datei (`src/...`) auf Logikfehler (z. B. fehlendes Zurücksetzen von Flags, falsche Einheiten oder fehlende Guards) und repariere `src/...`!")
+			}
+			result += diag.String()
 		}
 		var micaPostNote string
 		if actionMutatesProject(action) && !toolFailed {
@@ -2082,281 +2252,7 @@ func (s *AppState) perModelCallTimeout() time.Duration {
 	return time.Duration(sec) * time.Second
 }
 
-func nativeAgentToolDefinitions() []ToolDefinition {
-	return []ToolDefinition{
-		{
-			Name:        "list_files",
-			Description: "List files and directories inside the project workspace.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"path":      map[string]any{"type": "string", "description": "Optional relative directory path."},
-					"max_depth": map[string]any{"type": "integer", "minimum": 1, "maximum": 8},
-					"message":   map[string]any{"type": "string"},
-				},
-			},
-		},
-		{
-			Name:        "read_file",
-			Description: "Read a file inside the project workspace.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"path":    map[string]any{"type": "string", "description": "Relative file path."},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"path"},
-			},
-		},
-		{
-			Name:        "search_text",
-			Description: "Search text across files inside the project workspace.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"query":       map[string]any{"type": "string"},
-					"path":        map[string]any{"type": "string"},
-					"max_results": map[string]any{"type": "integer", "minimum": 1, "maximum": 50},
-					"message":     map[string]any{"type": "string"},
-				},
-				"required": []string{"query"},
-			},
-		},
-		{
-			Name:        "apply_patch",
-			Description: "Apply a multi-hunk unified diff or *** Begin Patch / *** End Patch payload atomically.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"patch":   map[string]any{"type": "string", "minLength": 1},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"patch"},
-			},
-		},
-		{
-			Name:        "replace_text",
-			Description: "Replace an exact text block inside an existing workspace file.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"path":     map[string]any{"type": "string"},
-					"old_text": map[string]any{"type": "string", "minLength": 1},
-					"new_text": map[string]any{"type": "string"},
-					"message":  map[string]any{"type": "string"},
-				},
-				"required": []string{"path", "old_text"},
-			},
-		},
-		{
-			Name:        "write_file",
-			Description: "Create or overwrite a workspace file with complete non-empty content.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"path":    map[string]any{"type": "string"},
-					"content": map[string]any{"type": "string", "minLength": 1},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"path", "content"},
-			},
-		},
-		{
-			Name:        "run_command",
-			Description: "Execute a workspace command inside the configured sandbox and approval policy.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"command": map[string]any{"type": "string"},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"command"},
-			},
-		},
-		{
-			Name:        "git",
-			Description: "Run a read-only or controlled git operation inside the workspace.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"args":    map[string]any{"type": "array", "items": map[string]any{"type": "string"}},
-					"message": map[string]any{"type": "string"},
-				},
-			},
-		},
-		{
-			Name:        "delete_file",
-			Description: "Delete an existing file inside the project workspace.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"path":    map[string]any{"type": "string"},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"path"},
-			},
-		},
-		{
-			Name:        "lsp",
-			Description: "Query Language Server Protocol (definition, references, hover, diagnostics, symbols) on a workspace file.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"subaction": map[string]any{"type": "string", "description": "diagnostics | definition | references | hover | document_symbols"},
-					"path":      map[string]any{"type": "string"},
-					"line":      map[string]any{"type": "integer"},
-					"character": map[string]any{"type": "integer"},
-					"message":   map[string]any{"type": "string"},
-				},
-				"required": []string{"path"},
-			},
-		},
-		{
-			Name:        "run_tool",
-			Description: "Run a discovered workspace CLI/build/test tool (e.g. pytest, go, cargo, node) with explicit args.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"tool":    map[string]any{"type": "string"},
-					"args":    map[string]any{"type": "array", "items": map[string]any{"type": "string"}},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"tool"},
-			},
-		},
-		{
-			Name:        "build_project",
-			Description: "Run the detected build/test pipeline for the current workspace.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"message": map[string]any{"type": "string"},
-				},
-			},
-		},
-		{
-			Name:        "pty_start",
-			Description: "Start a persistent interactive PTY terminal session inside the workspace.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"path":    map[string]any{"type": "string", "description": "Optional working directory relative to project root."},
-					"command": map[string]any{"type": "string", "description": "Optional initial command to write into the PTY."},
-					"width":   map[string]any{"type": "integer"},
-					"height":  map[string]any{"type": "integer"},
-					"message": map[string]any{"type": "string"},
-				},
-			},
-		},
-		{
-			Name:        "pty_send",
-			Description: "Write input text/keys to a running persistent PTY session.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"target":  map[string]any{"type": "string", "description": "PTY session ID."},
-					"text":    map[string]any{"type": "string", "description": "Input string to send."},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"target", "text"},
-			},
-		},
-		{
-			Name:        "pty_read",
-			Description: "Read recent buffered output from a running persistent PTY session.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"target":  map[string]any{"type": "string", "description": "PTY session ID."},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"target"},
-			},
-		},
-		{
-			Name:        "pty_list",
-			Description: "List active persistent PTY sessions.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"message": map[string]any{"type": "string"},
-				},
-			},
-		},
-		{
-			Name:        "pty_kill",
-			Description: "Terminate and close a persistent PTY session.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"target":  map[string]any{"type": "string", "description": "PTY session ID."},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"target"},
-			},
-		},
-		{
-			Name:        "spawn_subagent",
-			Description: "Delegate a scoped read-only exploration, planning, or review task to a governed subagent.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"name":    map[string]any{"type": "string", "description": "Subagent role (explorer, planner, reviewer, auditor)."},
-					"task":    map[string]any{"type": "string", "description": "Clear actionable prompt for the subagent."},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"task"},
-			},
-		},
-		{
-			Name:        "web_search",
-			Description: "Search the web when network access is enabled.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"query":       map[string]any{"type": "string"},
-					"max_results": map[string]any{"type": "integer"},
-					"message":     map[string]any{"type": "string"},
-				},
-				"required": []string{"query"},
-			},
-		},
-		{
-			Name:        "web_fetch",
-			Description: "Fetch a public URL when network access is enabled.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"url":     map[string]any{"type": "string"},
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"url"},
-			},
-		},
-		{
-			Name:        "finish",
-			Description: "Conclude the current task with a verified summary.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"message"},
-			},
-		},
-		{
-			Name:        "ask_user",
-			Description: "Ask the user for clarification or approval when blocked.",
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"message": map[string]any{"type": "string"},
-				},
-				"required": []string{"message"},
-			},
-		},
-	}
-}
+// nativeAgentToolDefinitions extracted to agent_tool_definitions.go (Dogfooding modularization).
 
 func (s *AppState) chatWithPerCallTimeout(ctx context.Context, model string, messages []OllamaMessage, schema any) (string, error) {
 	idleTimeout := s.perModelCallTimeout()
@@ -2389,7 +2285,7 @@ func (s *AppState) chatWithPerCallTimeout(ctx context.Context, model string, mes
 	s.mu.RUnlock()
 	if provider := defaultProviderRouter.Resolve(cfg, model); provider != nil && provider.Name() != "ollama" {
 		systemPrompt, provMsgs := providerMessagesFromOllama(messages)
-		enableCache := cfg.PromptCachingEnabled
+		enableCache := cfg.PromptCachingEnabled || provider.Name() == "anthropic" || provider.Name() == "openai" || provider.Name() == "gemini"
 		req := InferenceRequest{
 			Model:             model,
 			SystemPrompt:      systemPrompt,
@@ -2399,7 +2295,11 @@ func (s *AppState) chatWithPerCallTimeout(ctx context.Context, model string, mes
 		}
 		if provider.SupportsNativeTools() && schema != nil {
 			// Avoid sending conflicting JSONSchema alongside native tool schemas on Anthropic/OpenAI/Gemini.
-			req.Tools = nativeAgentToolDefinitions()
+			// Use context-adaptive core + on-demand specialty tool schemas to minimize token waste.
+			s.mu.RLock()
+			activeTask := s.LastTask
+			s.mu.RUnlock()
+			req.Tools = adaptiveNativeToolDefinitions(activeTask, nil)
 		} else {
 			req.JSONSchema = schema
 		}
@@ -2851,7 +2751,7 @@ func validateAgentAction(a AgentAction) error {
 		return nil
 	}
 	switch a.Action {
-	case "read_file", "delete_file":
+	case "read_file", "delete_file", "file_outline":
 		return require("path", a.Path)
 	case "search_text":
 		return require("query", a.Query)
@@ -2859,11 +2759,15 @@ func validateAgentAction(a AgentAction) error {
 		if err := require("path", a.Path); err != nil {
 			return err
 		}
-		if err := require("name", a.Name); err != nil {
+		opRaw := strings.TrimSpace(a.Name)
+		if opRaw == "" {
+			opRaw = strings.TrimSpace(a.Subaction)
+		}
+		if err := require("name", opRaw); err != nil {
 			return err
 		}
-		switch normalizeLSPOperation(a.Name) {
-		case "documentsymbol", "symbols", "workspacesymbol":
+		switch normalizeLSPOperation(opRaw) {
+		case "documentsymbol", "documentsymbols", "symbols", "workspacesymbol", "diagnostics":
 			return nil
 		case "definition", "gotodefinition", "references", "findreferences", "hover", "implementation", "gotoimplementation", "preparecallhierarchy", "incomingcalls", "outgoingcalls":
 			if a.Line < 1 || a.Character < 1 {
@@ -2871,7 +2775,7 @@ func validateAgentAction(a AgentAction) error {
 			}
 			return nil
 		default:
-			return fmt.Errorf("unsupported LSP operation %q", a.Name)
+			return fmt.Errorf("unsupported LSP operation %q", opRaw)
 		}
 	case "replace_text":
 		if err := require("path", a.Path); err != nil {
@@ -3743,13 +3647,7 @@ func containsNormalizedAny(haystack string, needles []string) bool {
 }
 
 func trimMessages(messages []OllamaMessage) []OllamaMessage {
-	if len(messages) <= 30 {
-		return messages
-	}
-	out := make([]OllamaMessage, 0, 30)
-	out = append(out, messages[0], messages[1])
-	out = append(out, messages[len(messages)-28:]...)
-	return out
+	return compactAgentMessagesSemantic(messages, 30)
 }
 
 func (s *AppState) handleAgentAction(ctx context.Context, project string, a AgentAction) (string, bool) {
@@ -3812,9 +3710,15 @@ func (s *AppState) handleAgentAction(ctx context.Context, project string, a Agen
 	case "list_files":
 		result, err = projectTree(project, a.Path, a.MaxDepth, 1000)
 	case "read_file":
-		result, err = readProjectFile(project, a.Path)
+		result, err = readProjectFileRange(project, a.Path, a.StartLine, a.EndLine, true)
+	case "file_outline":
+		result, err = outlineProjectFile(project, a.Path)
 	case "search_text":
-		result, err = searchProject(project, a.Query, a.Path, 180)
+		maxHits := a.MaxResults
+		if maxHits <= 0 {
+			maxHits = 180
+		}
+		result, err = searchProjectAdvanced(project, a.Query, a.Path, maxHits, a.Regex, a.Glob, a.ContextLines)
 	case "skill_list":
 		result = formatSkillList(project, a.Query)
 	case "skill_read":
@@ -4085,6 +3989,9 @@ func actionNeedsApproval(cfg Config, project string, a AgentAction) bool {
 	if decision, _, matched := approvalRuleDecision(cfg, project, a); matched {
 		return decision != "allow"
 	}
+	if isProjectAutoApproved(cfg, project) {
+		return false
+	}
 	if cfg.ApprovalMode == "dangerous" {
 		return false
 	}
@@ -4208,6 +4115,10 @@ func (s *AppState) requestApprovalWithPreview(ctx context.Context, project strin
 			return false, errors.New("action forbidden by approval rule")
 		}
 	}
+	if isProjectAutoApproved(cfg, project) {
+		s.AddEvent(UIEvent{Type: "approval", Message: localizeConfigText(cfg, "Durch Projekt-Auto-Freigabe genehmigt", "Approved by project auto-approve"), Action: a.Action, Path: a.Path})
+		return true, nil
+	}
 	pending := &PendingAction{ID: newID(), Action: a, Preview: preview, Result: make(chan ApprovalDecision, 1)}
 	s.mu.Lock()
 	s.Pending = pending
@@ -4225,12 +4136,20 @@ func (s *AppState) requestApprovalWithPreview(ctx context.Context, project strin
 	select {
 	case response := <-pending.Result:
 		if response.Approved && response.Persist {
-			rule, ruleErr := s.addApprovalRule(project, a, response.Scope)
-			if ruleErr != nil {
-				s.AddEvent(UIEvent{Type: "warning", Message: localizeConfigText(cfg, "Dauerhafte Freigabe konnte nicht gespeichert werden", "Persistent approval could not be saved"), Detail: ruleErr.Error(), Action: a.Action, Path: a.Path})
-				return false, ruleErr
+			if response.Scope == "project_all" {
+				if _, autoErr := s.setProjectAutoApprove(project, true); autoErr != nil {
+					s.AddEvent(UIEvent{Type: "warning", Message: localizeConfigText(cfg, "Projekt-Auto-Freigabe konnte nicht gespeichert werden", "Project auto-approve could not be saved"), Detail: autoErr.Error(), Action: a.Action, Path: a.Path})
+					return false, autoErr
+				}
+				s.AddEvent(UIEvent{Type: "approval_rule", Message: localizeConfigText(cfg, "Projekt-Auto-Freigabe aktiviert", "Project auto-approve enabled"), Detail: project, Action: a.Action, Path: a.Path})
+			} else {
+				rule, ruleErr := s.addApprovalRule(project, a, response.Scope)
+				if ruleErr != nil {
+					s.AddEvent(UIEvent{Type: "warning", Message: localizeConfigText(cfg, "Dauerhafte Freigabe konnte nicht gespeichert werden", "Persistent approval could not be saved"), Detail: ruleErr.Error(), Action: a.Action, Path: a.Path})
+					return false, ruleErr
+				}
+				s.AddEvent(UIEvent{Type: "approval_rule", Message: localizeConfigText(cfg, "Dauerhafte Freigabe gespeichert", "Persistent approval saved"), Detail: strings.Join(rule.Pattern, " "), Action: a.Action, Path: a.Path})
 			}
-			s.AddEvent(UIEvent{Type: "approval_rule", Message: localizeConfigText(cfg, "Dauerhafte Freigabe gespeichert", "Persistent approval saved"), Detail: strings.Join(rule.Pattern, " "), Action: a.Action, Path: a.Path})
 		}
 		msg := localizeConfigText(cfg, "Abgelehnt", "Rejected")
 		if response.Approved {
@@ -4642,6 +4561,15 @@ func executeAction(ctx context.Context, project string, cfg Config, a AgentActio
 			if diag := RunPostEditDiagnostics(ctx, project, a.Path); diag != "" {
 				res += "\n\n" + diag
 			}
+			if rawFile, rErr := os.ReadFile(filepath.Join(project, filepath.FromSlash(a.Path))); rErr == nil {
+				if defs := validateFileQuality(project, a.Path, string(rawFile)); len(defs) > 0 {
+					var qLines []string
+					for _, d := range defs {
+						qLines = append(qLines, fmt.Sprintf("- [%s/%s] %s: %s", d.Severity, d.Code, d.Path, d.Message))
+					}
+					res += "\n\nGENERIC CODE QUALITY GATE (FIX BEFORE FINISH):\n" + strings.Join(qLines, "\n")
+				}
+			}
 		}
 		return res, err
 	case "apply_patch":
@@ -4668,6 +4596,15 @@ func executeAction(ctx context.Context, project string, cfg Config, a AgentActio
 		if err == nil {
 			if diag := RunPostEditDiagnostics(ctx, project, a.Path); diag != "" {
 				res += "\n\n" + diag
+			}
+			if rawFile, rErr := os.ReadFile(filepath.Join(project, filepath.FromSlash(a.Path))); rErr == nil {
+				if defs := validateFileQuality(project, a.Path, string(rawFile)); len(defs) > 0 {
+					var qLines []string
+					for _, d := range defs {
+						qLines = append(qLines, fmt.Sprintf("- [%s/%s] %s: %s", d.Severity, d.Code, d.Path, d.Message))
+					}
+					res += "\n\nGENERIC CODE QUALITY GATE (FIX BEFORE FINISH):\n" + strings.Join(qLines, "\n")
+				}
 			}
 		}
 		return res, err

@@ -49,6 +49,12 @@ func likelyContinuationAnswer(question, answer string) bool {
 }
 
 func normalizeAgentAction(a AgentAction, fallbackTask string) AgentAction {
+	if a.Action == "run_tool" && strings.EqualFold(strings.TrimSpace(a.Tool), "node:test") {
+		a.Tool = "node"
+		if len(a.Args) == 0 || a.Args[0] != "--test" {
+			a.Args = append([]string{"--test"}, a.Args...)
+		}
+	}
 	if a.Action == "web_search" {
 		candidate := strings.TrimSpace(a.Query)
 		if candidate == "" {

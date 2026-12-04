@@ -82,6 +82,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/steer", s.handleSteer)
 	s.mux.HandleFunc("/api/force-stop", s.handleForceStop)
 	s.mux.HandleFunc("/api/approve", s.handleApprove)
+	s.mux.HandleFunc("/api/project-auto-approve", s.handleProjectAutoApprove)
 	s.mux.HandleFunc("/api/snapshot", s.handleSnapshot)
 	s.mux.HandleFunc("/api/events", s.handleEvents)
 	s.mux.HandleFunc("/api/shutdown", s.handleShutdown)
@@ -747,6 +748,10 @@ func (s *Server) handleApprove(w http.ResponseWriter, r *http.Request) {
 		decision.Approved = true
 		decision.Persist = true
 		decision.Scope = "project"
+	case "project_all":
+		decision.Approved = true
+		decision.Persist = true
+		decision.Scope = "project_all"
 	case "global":
 		decision.Approved = true
 		decision.Persist = true
@@ -769,6 +774,72 @@ func (s *Server) handleApprove(w http.ResponseWriter, r *http.Request) {
 	_ = writeJSON(w, map[string]any{"ok": true})
 }
 
+func (s *Server) handleProjectAutoApprove(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", 405)
+		return
+	}
+	var req struct {
+		Project    string `json:"project"`
+		Enabled    bool   `json:"enabled"`
+		ResetRules bool   `json:"reset_rules"`
+		ResetAll   bool   `json:"reset_all"`
+	}
+	if err := readJSON(r.Body, &req); err != nil {
+		http.Error(w, err.Error(), 400)
+		return
+	}
+	s.state.mu.RLock()
+	cfg := s.state.Config
+	currentProj := s.state.Project
+	s.state.mu.RUnlock()
+
+	if req.ResetAll {
+		removed, updated, err := s.state.resetProjectApprovals("", true)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = writeJSON(w, map[string]any{
+			"ok":                    true,
+			"reset_all":             true,
+			"removed_rules":         removed,
+			"auto_approve_projects": updated,
+		})
+		return
+	}
+
+	target := strings.TrimSpace(req.Project)
+	if target == "" {
+		target = currentProj
+	}
+	full, err := ensureExistingProjectDir(cfg.RootProjectDir, target)
+	if err != nil {
+		http.Error(w, localizeConfigText(cfg, "Projektverzeichnis ist ungültig: ", "Project directory is invalid: ")+err.Error(), 400)
+		return
+	}
+	removed := 0
+	var updated []string
+	if req.ResetRules && !req.Enabled {
+		removed, updated, err = s.state.resetProjectApprovals(full, false)
+	} else {
+		updated, err = s.state.setProjectAutoApprove(full, req.Enabled)
+	}
+	if err != nil {
+		http.Error(w, err.Error(), 500)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = writeJSON(w, map[string]any{
+		"ok":                    true,
+		"project":               full,
+		"enabled":               req.Enabled,
+		"removed_rules":         removed,
+		"auto_approve_projects": updated,
+	})
+}
+
 func (s *Server) handleSnapshot(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", 405)
@@ -786,9 +857,15 @@ func (s *Server) handleSnapshot(w http.ResponseWriter, r *http.Request) {
 	runStartedAt := s.state.RunStartedAt
 	lastProgressAt := s.state.LastProgressAt
 	runningProjects := s.state.GetRunningProjectsLocked()
+	runProgress := cloneRunProgressState(s.state.RunProgress)
 	if requestedThread != "" {
 		if t := s.state.Threads[requestedThread]; t != nil && !t.Archived {
 			events = append([]UIEvent(nil), t.Events...)
+			if t.RunProgress != nil {
+				runProgress = cloneRunProgressState(t.RunProgress)
+			} else if s.state.CurrentThread != requestedThread {
+				runProgress = nil
+			}
 			project = t.Project
 			if t.Model != "" {
 				model = t.Model
@@ -824,7 +901,7 @@ func (s *Server) handleSnapshot(w http.ResponseWriter, r *http.Request) {
 	}
 	s.state.mu.RUnlock()
 	w.Header().Set("Content-Type", "application/json")
-	_ = writeJSON(w, map[string]any{"events": events, "project": project, "model": model, "running": running, "running_projects": runningProjects, "pending": pending, "current_thread": currentThread, "run_id": runID, "run_phase": runPhase, "run_started_at": runStartedAt, "last_progress_at": lastProgressAt, "live_stream_text": liveStreamText, "live_stream_tokens": liveStreamTokens, "live_stream_tps": liveStreamTPS})
+	_ = writeJSON(w, map[string]any{"events": events, "project": project, "model": model, "running": running, "running_projects": runningProjects, "pending": pending, "current_thread": currentThread, "run_id": runID, "run_phase": runPhase, "run_started_at": runStartedAt, "last_progress_at": lastProgressAt, "live_stream_text": liveStreamText, "live_stream_tokens": liveStreamTokens, "live_stream_tps": liveStreamTPS, "run_progress": runProgress})
 }
 
 func (s *Server) handleShutdown(w http.ResponseWriter, r *http.Request) {

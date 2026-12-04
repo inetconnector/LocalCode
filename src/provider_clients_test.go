@@ -553,8 +553,9 @@ func TestCompactMessagesWithFocusAndModelAssistedCompaction(t *testing.T) {
 	cfg.ContextCompactionKeepRecent = 2
 	cfg.ModelTimeout = 10
 
-	if eff := effectiveCompactionContextLength(cfg); eff != 12288 {
-		t.Fatalf("expected dynamic effectiveCompactionContextLength=12288, got %d", eff)
+	expectedEff := computeDynamicLocalContext(cfg, detectLocalVRAMMB())
+	if eff := effectiveCompactionContextLength(cfg); eff != expectedEff {
+		t.Fatalf("expected dynamic effectiveCompactionContextLength=%d, got %d", expectedEff, eff)
 	}
 
 	oc := NewOllamaClient()

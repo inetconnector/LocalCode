@@ -143,6 +143,7 @@ type Config struct {
 	AllowedRoots           []string          `json:"allowed_roots"`
 	BlockedCommandPatterns []string          `json:"blocked_command_patterns"`
 	ApprovalRules          []ApprovalRule    `json:"approval_rules"`
+	AutoApproveProjects    []string          `json:"auto_approve_projects,omitempty"`
 	MCPServers             []MCPServerConfig `json:"mcp_servers"`
 
 	// Desktop UI and workflow preferences. These values are persisted and
@@ -346,6 +347,7 @@ type AppState struct {
 	PendingRemotePairings map[string]*PendingRemotePairing
 	SwarmWave             int
 	SwarmAgents           []SwarmSubagentEntry
+	RunProgress           *RunProgressState
 	PTY                   *PTYManager
 	LockscreenTokens      *LockscreenActionTokenManager
 	RelayPairing          *ActiveRelayPairingState

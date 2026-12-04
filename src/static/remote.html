@@ -661,51 +661,154 @@ button{cursor:pointer;border:0;background:transparent}
 
 /* Files with Changes summary bottom card */
 .files-changed-card{
-  background:#14171d;
+  background:#111318;
   border:1px solid rgba(255,255,255,0.1);
   border-radius:12px;
-  padding:12px 14px;
   margin:12px 0 6px;
+  overflow:hidden;
   box-shadow:0 4px 16px rgba(0,0,0,0.3);
 }
 .files-changed-header{
   display:flex;
   align-items:center;
+  justify-content:space-between;
   gap:8px;
   font-size:13px;
-  font-weight:700;
-  color:#f8fafc;
-  padding-bottom:8px;
-  border-bottom:1px solid rgba(255,255,255,0.06);
-  margin-bottom:8px;
+  font-weight:500;
+  color:#d4d8e2;
+  padding:10px 12px;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+  border-bottom:1px solid rgba(255,255,255,0.07);
 }
+.files-changed-header::-webkit-details-marker{display:none}
+.files-changed-card:not([open]) > .files-changed-header{border-bottom:0}
+.files-changed-header-left{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.files-changed-totals{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-family:var(--font-mono, monospace);
+  font-size:12.5px;
+  font-weight:600;
+}
+.files-changed-caret{
+  display:inline-block;
+  color:#8b95a5;
+  font-size:12px;
+  transition:transform .16s ease;
+}
+.files-changed-card:not([open]) .files-changed-caret{transform:rotate(-90deg)}
+.files-changed-review-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 10px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.04);
+  color:#e6ebf2;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.files-changed-review-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
 .files-changed-list{
-  display:grid;
-  gap:6px;
+  display:flex;
+  flex-direction:column;
+  padding:6px 8px 8px;
+  gap:2px;
+}
+.changed-file-accordion{
+  border-radius:8px;
+  overflow:hidden;
+  border:1px solid transparent;
+}
+.changed-file-accordion[open]{
+  border-color:rgba(255,255,255,0.09);
+  background:rgba(255,255,255,0.025);
+  margin:3px 0;
 }
 .changed-file-item{
   display:flex;
   align-items:center;
-  gap:6px;
-  font-size:12px;
-  background:#0b0d11;
-  border:1px solid rgba(255,255,255,0.05);
-  border-radius:6px;
-  padding:5px 8px;
+  gap:7px;
+  font-size:12.5px;
+  padding:6px 6px;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+  border-radius:7px;
 }
+.changed-file-item::-webkit-details-marker{display:none}
+.file-lang-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:22px;
+  height:18px;
+  padding:0 3px;
+  border-radius:4px;
+  font:700 10px/1 var(--font-mono, monospace);
+  flex-shrink:0;
+  text-transform:uppercase;
+}
+.file-lang-badge.lang-go{color:#22d3ee;background:rgba(34,211,238,0.12)}
+.file-lang-badge.lang-md{color:#60a5fa;background:rgba(96,165,250,0.14)}
+.file-lang-badge.lang-js{color:#facc15;background:rgba(250,204,21,0.14)}
+.file-lang-badge.lang-ts{color:#38bdf8;background:rgba(56,189,248,0.14)}
+.file-lang-badge.lang-py{color:#34d399;background:rgba(52,211,153,0.14)}
+.file-lang-badge.lang-rs{color:#fb923c;background:rgba(251,146,60,0.14)}
+.file-lang-badge.lang-cs{color:#c084fc;background:rgba(192,132,252,0.14)}
+.file-lang-badge.lang-java{color:#fb7185;background:rgba(251,113,133,0.14)}
+.file-lang-badge.lang-html{color:#f97316;background:rgba(249,115,22,0.14)}
+.file-lang-badge.lang-css{color:#38bdf8;background:rgba(56,189,248,0.14)}
+.file-lang-badge.lang-json{color:#a3e635;background:rgba(163,230,53,0.14)}
+.file-lang-badge.lang-sql{color:#f472b6;background:rgba(244,114,182,0.14)}
+.file-lang-badge.lang-ps{color:#818cf8;background:rgba(129,140,248,0.14)}
+.file-lang-badge.lang-generic{color:#94a3b8;background:rgba(148,163,184,0.14)}
 .changed-file-name{
-  font-weight:700;
+  font-weight:500;
   color:#e2e8f0;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .changed-file-path{
-  font-size:10.5px;
-  color:#64748b;
-  font-family:var(--font-mono, monospace);
-  margin-left:auto;
+  font-size:11.5px;
+  color:#7d8796;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  max-width:180px;
+  min-width:0;
+  flex:1;
+}
+.changed-file-stats{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-left:auto;
+  font-family:var(--font-mono, monospace);
+  font-size:12px;
+  font-weight:600;
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.stat-add{color:#4ade80}
+.stat-del{color:#f87171}
+.changed-file-body{
+  border-top:1px solid rgba(255,255,255,0.07);
+  padding:8px;
+  background:#0a0c11;
+  max-height:360px;
+  overflow:auto;
 }
 
 .final-result .bubble{
@@ -714,36 +817,6 @@ button{cursor:pointer;border:0;background:transparent}
   padding:10px 14px;
   border-radius:var(--radius-md);
 }
-
-/* Approval Popup */
-.approval-modal{
-  position:fixed;
-  inset:0;
-  z-index:110;
-  display:grid;
-  place-items:center;
-  padding:24px 18px calc(24px + env(safe-area-inset-bottom));
-  background:rgba(0,0,0,0.68);
-  -webkit-backdrop-filter:blur(8px);
-  backdrop-filter:blur(8px);
-}
-.approval-dialog{
-  width:min(480px,100%);
-}
-.approval-card{
-  background:#1f190e;
-  border:1px solid #5a4216;
-  border-radius:var(--radius-lg);
-  padding:16px;
-  margin:0;
-  box-shadow:0 18px 60px rgba(0,0,0,0.58);
-}
-.approval-card h2{font-size:16px;margin:0 0 6px;color:#fef08a}
-.approval-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.approval-actions button{height:42px;border-radius:var(--radius-md);font-weight:700;font-size:14px}
-.approve{background:#ffffff;color:#000000}
-.always{background:#2563eb;color:#ffffff}
-.reject{background:var(--danger-bg);color:#fca5a5;border:1px solid #7f1d1d!important}
 
 /* Project & Management Cards */
 .action-card{
@@ -1184,7 +1257,7 @@ textarea::placeholder{
   color:#a3a3a3;
 }
 
-/* Approval Modal & Card */
+/* Approval Modal & Card (Viewport-Bounded & Scrollable) */
 .approval-modal{
   position:fixed;
   inset:0;
@@ -1195,36 +1268,101 @@ textarea::placeholder{
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:16px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));
 }
-.approval-dialog{width:100%;display:flex;justify-content:center}
+.approval-dialog{
+  width:min(460px,100%);
+  max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height:calc(100vh - 32px);
+  display:flex;
+  justify-content:center;
+  min-height:0;
+}
 .approval-card{
-  width:min(440px,100%);
+  width:100%;
+  max-height:100%;
+  overflow:hidden;
   background:#18181b;
-  border:1px solid rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.14);
   border-radius:20px;
-  padding:20px;
+  padding:16px;
   box-shadow:0 24px 60px rgba(0,0,0,0.85);
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:10px;
 }
+.approval-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  flex-shrink:0;
+}
+.approval-title-wrap{min-width:0;flex:1}
 .approval-card h2{
-  font-size:16px;
+  font-size:15.5px;
   font-weight:700;
   color:#f4f4f5;
   margin:0;
   line-height:1.35;
+  word-break:break-word;
 }
 .approval-sub{
-  font-size:12.5px;
+  font-size:12px;
   color:var(--text-muted);
+  margin-top:4px;
+  word-break:break-word;
+}
+.approval-minimize-btn{
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.12);
+  color:#e4e4e7;
+  font-size:15px;
+  font-weight:700;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  cursor:pointer;
+}
+.approval-minimize-btn:active{transform:scale(0.94)}
+.approval-preview-scroll{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:46dvh;
+  max-height:46vh;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.08);
+  background:#09090b;
+}
+.approval-preview-scroll .diff-box,.approval-preview-scroll .code{
+  margin:0;
+  border:none;
+  border-radius:0;
+}
+.approval-error{
+  flex-shrink:0;
+  font-size:12.5px;
+  color:#fca5a5;
+  background:rgba(239,68,68,0.14);
+  border:1px solid rgba(239,68,68,0.3);
+  border-radius:10px;
+  padding:8px 10px;
+  line-height:1.35;
 }
 .approval-actions{
+  flex-shrink:0;
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:8px;
-  margin-top:6px;
+  margin-top:2px;
 }
 .approve-btn{
   height:44px;
@@ -1235,9 +1373,10 @@ textarea::placeholder{
   align-items:center;
   justify-content:center;
   cursor:pointer;
-  transition:transform .12s, background .15s;
+  transition:transform .12s, background .15s, opacity .15s;
   border:none;
 }
+.approve-btn:disabled{opacity:0.55;cursor:not-allowed}
 .approve-btn:active{transform:scale(0.97)}
 .approve-btn.primary{
   background:#ffffff;
@@ -1249,12 +1388,130 @@ textarea::placeholder{
   color:#f4f4f5;
   border:1px solid #3f3f46;
 }
+.approve-btn.project-all{
+  grid-column:1 / -1;
+  background:rgba(16,185,129,0.16);
+  color:#6ee7b7;
+  border:1px solid rgba(16,185,129,0.4);
+  font-weight:700;
+}
 .approve-btn.reject{
   grid-column:1 / -1;
   background:rgba(239,68,68,0.12);
   color:#f87171;
   border:1px solid rgba(239,68,68,0.25);
 }
+.auto-approve-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:8px;
+}
+.auto-approve-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:rgba(16,185,129,0.08);
+  border:1px solid rgba(16,185,129,0.25);
+  font-size:12.5px;
+}
+.auto-approve-row-name{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#d1fae5;
+  font-weight:600;
+}
+.auto-approve-reset-chip{
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid rgba(248,113,113,0.4);
+  background:rgba(239,68,68,0.14);
+  color:#fca5a5;
+  font-size:11.5px;
+  font-weight:600;
+  flex-shrink:0;
+  cursor:pointer;
+}
+.approval-pill{
+  position:fixed;
+  top:calc(62px + env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:950;
+  max-width:min(440px,calc(100vw - 24px));
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border-radius:999px;
+  background:rgba(45,30,10,0.95);
+  border:1px solid rgba(245,158,11,0.65);
+  color:#fef3c7;
+  font-size:13px;
+  font-weight:700;
+  box-shadow:0 12px 32px rgba(0,0,0,0.6);
+  cursor:pointer;
+}
+.diff-expand-btn{
+  display:block;
+  width:calc(100% - 16px);
+  margin:8px;
+  padding:8px 10px;
+  border-radius:8px;
+  border:1px solid rgba(56,189,248,0.35);
+  background:rgba(56,189,248,0.12);
+  color:#bae6fd;
+  font-size:12px;
+  font-weight:600;
+  text-align:center;
+  cursor:pointer;
+}
+.runtime-error-banner{
+  position:fixed;
+  top:calc(12px + env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  width:min(460px,calc(100vw - 24px));
+  z-index:1100;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(69,10,10,0.96);
+  border:1px solid rgba(248,113,113,0.55);
+  color:#fee2e2;
+  font-size:12.5px;
+  box-shadow:0 12px 32px rgba(0,0,0,0.7);
+}
+.runtime-error-banner button{
+  padding:6px 10px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.2);
+  background:rgba(255,255,255,0.12);
+  color:#fff;
+  font-size:12px;
+  font-weight:600;
+  flex-shrink:0;
+}
+@keyframes agDotPulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+.ag-progress-wrap{margin:10px 0 8px;display:flex;flex-direction:column;gap:7px}
+.ag-checklist-card{background:#111318;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.ag-step-row{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.38;color:#9aa3b2}
+.ag-step-row.is-active{color:#f3f4f6;font-weight:600}
+.ag-step-row.is-done{color:#cbd5e1}
+.ag-step-row.is-failed{color:#fca5a5}
+.ag-step-icon{width:16px;text-align:center;flex-shrink:0;font-size:13px}
+.ag-step-row.is-active .ag-step-icon{color:#e2e8f0;animation:agDotPulse 1.4s ease-in-out infinite}
+.ag-step-row.is-done .ag-step-icon{color:#22c55e;font-weight:700}
+.ag-step-row.is-failed .ag-step-icon{color:#ef4444;font-weight:700}
+.ag-activity-row{display:flex;align-items:center;gap:5px;color:#8b95a5;font-size:12px;padding-left:2px}
+.ag-focus-line{font-size:12.5px;color:#9ca3af;padding-left:2px;line-height:1.4}
 
 @keyframes workBreathing{0%,100%{opacity:.42;filter:brightness(.75)}50%{opacity:1;filter:brightness(1.3);text-shadow:0 0 10px rgba(255,255,255,.5),0 0 18px rgba(56,189,248,.35)}}
 @keyframes workDotPulse{0%,100%{transform:scale(.88);opacity:.4;box-shadow:0 0 0 0 rgba(56,189,248,0)}50%{transform:scale(1.15);opacity:1;box-shadow:0 0 8px rgba(56,189,248,.8),0 0 16px rgba(56,189,248,.45)}}
@@ -1287,9 +1544,61 @@ textarea::placeholder{
 .update-banner-msg{flex:1;line-height:1.35}
 .update-banner-close{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.1);color:inherit;font-size:13px;display:grid;place-items:center;flex-shrink:0}
 
+/* Generic Codex-Grade Workspace Views (Preview, Files & Git, Terminal, Dynamic Runners) */
+.runner-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.runner-section-title{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
+.runner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.runner-btn{padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);text-align:left;display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
+.runner-btn:active{background:var(--card-hover)}
+.runner-btn.preview-kind{border-color:rgba(16,163,127,0.45);background:rgba(16,163,127,0.12)}
+.runner-btn.verify-kind{border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.1)}
+.runner-btn-sub{font-size:11px;font-weight:400;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.preview-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ws-btn{padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.ws-btn.primary{background:var(--openai-teal);border-color:transparent;color:#fff}
+.ws-btn.accent{background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45);color:#e0f2fe}
+.ws-btn.danger{background:var(--danger-bg);border-color:rgba(239,68,68,0.4);color:#fecaca}
+.ws-btn:disabled{opacity:0.45;pointer-events:none}
+
+.preview-frame-wrap{position:relative;width:100%;height:58vh;min-height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#000}
+.preview-frame-wrap.fullscreen{position:fixed;inset:0;z-index:160;height:100%;border-radius:0;border:0}
+.preview-frame{width:100%;height:100%;border:0;background:#000;display:block}
+.preview-fs-exit{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:170;padding:8px 14px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.22);color:#fff;font-size:13px;font-weight:700}
+
+.preview-error-box{margin-top:10px;padding:12px;border-radius:12px;background:rgba(61,26,28,0.8);border:1px solid rgba(239,68,68,0.45);color:#fee2e2;font-size:12.5px}
+.preview-error-list{margin:6px 0 10px;padding-left:18px;font-family:var(--code);font-size:11.5px;max-height:140px;overflow:auto}
+
+.verify-card{margin-top:12px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.verify-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.verify-badge{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--border)}
+.verify-badge.ok{background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.45);color:#bbf7d0}
+.verify-badge.fail{background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.45);color:#fecaca}
+.verify-shot{width:100%;max-height:240px;object-fit:contain;border-radius:10px;border:1px solid var(--border);background:#000;margin-top:8px}
+
+.ws-card{padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--border);margin-bottom:12px}
+.ws-card h3{margin:0 0 8px;font-size:15px;font-weight:700}
+.file-browser-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.file-row{width:100%;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;text-align:left}
+.file-row.active{border-color:rgba(56,189,248,0.6);background:rgba(56,189,248,0.12)}
+.file-row-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--code);font-size:12.5px}
+.file-row-meta{font-size:11px;color:var(--text-muted);flex-shrink:0}
+.file-editor-box{width:100%;min-height:220px;margin-top:8px;padding:10px;border-radius:10px;background:#09090b;border:1px solid var(--border);color:#e4e4e7;font:12.5px/1.45 var(--code);resize:vertical}
+
+.terminal-output{min-height:240px;max-height:46vh;overflow:auto;padding:12px;border-radius:12px;background:#09090b;border:1px solid var(--border);font:12.5px/1.45 var(--code);color:#d4d4d8;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.terminal-input-row{display:flex;gap:8px;align-items:center}
+.terminal-input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);font:13px var(--code)}
+
+.followup-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.followup-chip{padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:12.5px;font-weight:600}
+.followup-chip.primary{background:rgba(16,163,127,0.18);border-color:rgba(16,163,127,0.5);color:#a7f3d0}
+
+.plan-card{margin-bottom:12px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.plan-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0}
+
 @media(min-width:768px){
-  .app{max-width:540px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border)}
-  .composer{left:calc(50% - 258px);right:calc(50% - 258px)}
+  .app{max-width:640px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+  .composer{left:calc(50% - 308px);right:calc(50% - 308px)}
 }
 </style>
 
@@ -1375,17 +1684,23 @@ textarea::placeholder{
   <nav class="tabs">
     <button class="tab active" data-view="new" data-i18n="new_task">Neue Aufgabe</button>
     <button id="tasksTabBtn" class="tab hidden" data-view="tasks" data-i18n="tasks">Tasks</button>
+    <button class="tab" data-view="review" data-i18n="review">Chat &amp; Review</button>
+    <button class="tab" data-view="preview" data-i18n="preview_tab">Ausführen</button>
+    <button class="tab" data-view="files" data-i18n="files_tab">Dateien &amp; Git</button>
+    <button class="tab" data-view="terminal" data-i18n="terminal_tab">Terminal</button>
     <button class="tab" data-view="projects" data-i18n="projects">Projekte</button>
     <button class="tab" data-view="trash" data-i18n="trash">Papierkorb</button>
-    <button class="tab" data-view="review" data-i18n="review">Review</button>
   </nav>
 
   <main class="main">
     <div id="newView" class="view"></div>
     <div id="tasksView" class="view hidden"></div>
+    <div id="reviewView" class="view hidden"></div>
+    <div id="previewView" class="view hidden"></div>
+    <div id="filesView" class="view hidden"></div>
+    <div id="terminalView" class="view hidden"></div>
     <div id="projectsView" class="view hidden"></div>
     <div id="trashView" class="view hidden"></div>
-    <div id="reviewView" class="view hidden"></div>
 
     <!-- Floating Pill Composer -->
     <form id="composer" class="composer">
@@ -1420,6 +1735,12 @@ textarea::placeholder{
 <section id="approvalModal" class="approval-modal hidden" role="dialog" aria-modal="true">
   <div id="approvalDialog" class="approval-dialog"></div>
 </section>
+<button id="approvalMinimizedPill" class="approval-pill hidden" type="button"></button>
+<div id="runtimeErrorBanner" class="runtime-error-banner hidden" role="alert">
+  <span id="runtimeErrorMsg" style="flex:1;line-height:1.35"></span>
+  <button id="runtimeErrorReloadBtn" type="button" data-i18n="reload_ui">Neu laden</button>
+  <button id="runtimeErrorCloseBtn" type="button" aria-label="Schließen">×</button>
+</div>
 
 <div id="updateBanner" class="update-banner hidden" role="status" aria-live="polite">
   <span id="updateBannerIcon">⬇</span>
@@ -1458,6 +1779,17 @@ textarea::placeholder{
         </label>
       </div>
       <div class="settings-group">
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;width:100%;gap:10px;">
+          <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+            <span data-i18n="project_auto_approve_label">Projekt immer genehmigen</span>
+            <span id="projectAutoApproveSub" class="muted" style="font-size:11.5px;font-weight:400">—</span>
+          </span>
+          <input type="checkbox" id="projectAutoApproveToggle" style="width:18px;height:18px;accent-color:#10b981;cursor:pointer;flex-shrink:0;">
+        </label>
+        <div id="autoApproveProjectsList" class="auto-approve-list hidden"></div>
+        <button id="resetProjectApprovalsBtn" type="button" class="settings-action-btn" style="margin-top:8px;" data-i18n="reset_project_approvals">Projekt-Freigaben zurücksetzen</button>
+      </div>
+      <div class="settings-group">
         <label data-i18n="active_model">Aktives Modell</label>
 
         <div id="settingsModel" class="settings-val muted">—</div>
@@ -1490,8 +1822,8 @@ textarea::placeholder{
 (() => {
 'use strict';
 const dict={
-de:{show_tasks_tab:'Tasks-Reiter anzeigen',voice_output_label:'Sprachausgabe (TTS)',speak_aloud:'Vorlesen',stop_speech:'Stoppen',pair_title:'LocalCode koppeln',pair_help:'Scanne den QR-Code auf deinem Desktop-Bildschirm oder gib den 8-stelligen Code ein.',scan_qr:'QR-Code scannen',or_manual:'oder Code manuell eingeben',pair_button:'Verbinden',pair_failed:'Kopplung fehlgeschlagen.',waiting_pc_approval:'Warte auf Bestätigung am PC …',pair_rejected:'Kopplung auf dem PC abgelehnt.',pair_expired:'Kopplungsanfrage abgelaufen.',auto_pair_btn:'Automatisch koppeln',tasks:'Tasks',projects:'Projekte',trash:'Papierkorb',approve:'Genehmigen',review:'Review',new_task:'Neue Aufgabe',placeholder:'Nachricht an LocalCode...',search_placeholder:'Suche...',history:'Verlauf',upload:'Dateien anhängen',voice:'Spracheingabe',voice_unavailable:'Spracheingabe ist auf diesem Gerät nicht verfügbar.',voice_failed:'Spracheingabe fehlgeschlagen.',no_projects:'Keine Projekte gefunden.',no_events:'Noch kein Verlauf.',pending_none:'Keine offene Genehmigung.',approve_once:'Genehmigen',approve_project:'Immer erlauben',reject:'Ablehnen',running:'Läuft',ready:'Bereit',agent_working:'Agent arbeitet',mission:'Mission',mission_running:'Read-only-Mission läuft auf dem Windows-Rechner.',select_project:'Projekt auswählen',new_chat:'Neue Aufgabe starten',create_project:'Neues Projekt',create_folder:'Neuer Ordner',delete_project:'Projekt/Ordner löschen…',play_store:'Play-Store-Build',project_tools:'Projektverwaltung',project_help:'Neues Projekt erstellt README.md, AGENTS.md und STATE.md. Neuer Ordner bleibt absichtlich leer. Nichtleere Projekte werden in den LocalCode-Papierkorb verschoben und können wiederhergestellt werden.',project_name:'Name des neuen Projekts',folder_name:'Name des neuen leeren Ordners',created:'Projekt angelegt',folder_created:'Leerer Ordner angelegt',nothing_selected:'Bitte zuerst ein Projekt oder einen Ordner auswählen.',delete_empty:'Der Ordner ist leer und wird nach dieser Bestätigung direkt gelöscht. Wirklich löschen?',delete_full:'Dieser Projektordner enthält {files} Dateien, {dirs} Unterordner und {bytes} Bytes. Er wird in den LocalCode-Papierkorb verschoben und kann wiederhergestellt werden. Gib exakt den Projektnamen ein:',delete_mismatch:'Name stimmt nicht exakt. Es wurde nichts gelöscht.',quarantine_done:'Projekt wurde in den Papierkorb verschoben und kann wiederhergestellt werden.',trash_empty:'Papierkorb ist leer.',restore:'Wiederherstellen',restore_done:'Projekt wiederhergestellt.',purge:'Dauerhaft löschen…',purge_prompt:'Dauerhaftes Löschen kann nicht rückgängig gemacht werden. Gib exakt PURGE {project} ein.',purge_done:'Projekt wurde dauerhaft aus dem Papierkorb gelöscht.',trash_meta:'{files} Dateien · {dirs} Ordner · {bytes} Bytes',store_confirm:'Release-Build für dieses Android-Projekt starten? LocalCode darf lokal testen und AAB/APK bauen, aber keine Schlüssel ersetzen und nichts veröffentlichen.',store_started:'Play-Store-Release-Auftrag gestartet.',file_too_large:'{name} ist größer als 32 MiB.',max_files:'Maximal {count} Dateien.',total_too_large:'Anhänge überschreiten zusammen 96 MiB.',settings:'Einstellungen',engine_label:'Coding-Engine',active_model:'Aktives Modell',server_url:'Host-Adresse',app_version:'App-Version',check_app_update:'Nach App-Update suchen',checking_app_update:'Prüfe auf App-Updates …',update_up_to_date:'LocalCode-App ist aktuell.',update_available_browser:'Android-APK v{version} steht bereit und wird geladen …',update_none_available:'Kein Android-APK-Paket auf dem Host oder Release-Feed gefunden.',run_diag:'Systemdiagnose prüfen',disconnect:'Gerät entkoppeln',disconnect_confirm:'Möchtest du dieses Gerät wirklich von LocalCode entkoppeln?',switch_project_confirm:'Möchtest du wirklich zum Projekt "{project}" wechseln?',starter_analyze_title:'Architektur analysieren',starter_analyze_desc:'Dateien, Entrypoints & Aufbau erfassen',starter_test_title:'Tests ausführen',starter_test_desc:'Testsuite & Linting verifizieren',starter_git_title:'Git-Status prüfen',starter_git_desc:'Diffs & geänderte Dateien anzeigen',starter_build_title:'Release-Build erstellen',starter_build_desc:'Play Store / Projekt-Artefakte bauen',copy:'Kopieren',copied:'Kopiert!',scroll_to_bottom:'Nach unten scrollen',thinking:'Planung & Inferenz',thinking_desc:'Analysiere Aufgabe & plane nächsten Schritt...',step_info:'Schritt {step} von {max}',edited:'Bearbeitet',explored:'Erkundet',explored_file:'Datei {file} untersucht',explored_files:'{count} Dateien untersucht',searched_text:'Suche nach {query}',explored_project_structure:'Projektstruktur analysiert',ran_command:'Befehl ausgeführt',ran_commands:'{count} Befehle ausgeführt',exploring_browser:'Browser-Aktion',preview_badge:'Preview',goal:'Ziel',working_indicator:'Arbeite...',completed:'Abgeschlossen',files_with_changes:'{count} geänderte Dateien',outbox_queued:'Offline — Nachricht lokal zwischengespeichert ({count} ausstehend). Wird bei Verbindung automatisch gesendet.',outbox_flushed:'{count} zwischengespeicherte Nachricht(en) wurden gesendet.',outbox_badge:'Offline-Warteschlange: {count}',steer_sent:'Hinweis an laufenden Agenten gesendet.',steer_placeholder:'Hinweis an laufenden Agenten senden...',check_update:'Auf App-Update prüfen',update_checking:'Prüfe Release-APK auf dem PC …',update_available:'Release-APK v{version} verfügbar (SHA-256: {sha}…)',update_unavailable:'Keine neuere Release-APK auf dem PC gefunden.',frame_ok:'✓ Frame OK',frame_issue:'⚠ {issue}',push_endpoint_label:'UnifiedPush-Endpunkt (Zero-Secret)',push_save:'Speichern',push_saved:'UnifiedPush-Endpunkt registriert ({count} Gerät(e)).',push_invalid:'Bitte eine gültige HTTPS-UnifiedPush-URL eingeben.'},
-en:{show_tasks_tab:'Show Tasks tab',voice_output_label:'Voice output (TTS)',speak_aloud:'Read aloud',stop_speech:'Stop',pair_title:'Pair LocalCode',pair_help:'Scan the QR code on your desktop screen or enter the 8-digit code.',scan_qr:'Scan QR code',or_manual:'or enter code manually',pair_button:'Connect',pair_failed:'Pairing failed.',waiting_pc_approval:'Waiting for confirmation on PC …',pair_rejected:'Pairing rejected on PC.',pair_expired:'Pairing request expired.',auto_pair_btn:'Auto pair',tasks:'Tasks',projects:'Projects',trash:'Trash',approve:'Approve',review:'Review',new_task:'New task',placeholder:'Message LocalCode...',search_placeholder:'Search...',history:'History',upload:'Attach files',voice:'Voice input',voice_unavailable:'Voice input is not available on this device.',voice_failed:'Voice input failed.',no_projects:'No projects found.',no_events:'No history yet.',pending_none:'No pending approval.',approve_once:'Approve',approve_project:'Always allow',reject:'Reject',running:'Running',ready:'Ready',agent_working:'Agent is working',mission:'Mission',mission_running:'Read-only Mission is running on the Windows host.',select_project:'Select project',new_chat:'Start new task',create_project:'New project',create_folder:'New folder',delete_project:'Delete project/folder…',play_store:'Play Store build',project_tools:'Project management',project_help:'New project creates README.md, AGENTS.md and STATE.md. New folder stays intentionally empty. Non-empty projects are moved to LocalCode Trash and can be restored.',project_name:'Name of the new project',folder_name:'Name of the new empty folder',created:'Project created',folder_created:'Empty folder created',nothing_selected:'Select a project or folder first.',delete_empty:'The folder is empty and will be deleted directly after this confirmation. Delete it now?',delete_full:'This project folder contains {files} files, {dirs} subfolders and {bytes} bytes. It will be moved to LocalCode Trash and can be restored. Type the exact project name:',delete_mismatch:'The name did not match exactly. Nothing was deleted.',quarantine_done:'Project moved to Trash and can be restored.',trash_empty:'Trash is empty.',restore:'Restore',restore_done:'Project restored.',purge:'Permanently purge…',purge_prompt:'Permanent purge cannot be undone. Type exactly PURGE {project}.',purge_done:'Project permanently purged from Trash.',trash_meta:'{files} files · {dirs} folders · {bytes} bytes',store_confirm:'Start a release build for this Android project? LocalCode may test and build AAB/APK locally, but may not replace keys or publish anything.',store_started:'Play Store release task started.',file_too_large:'{name} is larger than 32 MiB.',max_files:'Up to {count} files are allowed.',total_too_large:'Attachments exceed the combined 96 MiB limit.',settings:'Settings',engine_label:'Coding engine',active_model:'Active model',server_url:'Host address',app_version:'App version',check_app_update:'Check for app update',checking_app_update:'Checking for app updates …',update_up_to_date:'LocalCode app is up to date.',update_available_browser:'Android APK v{version} is available and downloading …',update_none_available:'No Android APK package found on host or release feed.',run_diag:'Check system diagnostics',disconnect:'Unpair device',disconnect_confirm:'Do you really want to unpair this device from LocalCode?',switch_project_confirm:'Do you really want to switch to project "{project}"?',starter_analyze_title:'Analyze architecture',starter_analyze_desc:'Inspect files, entrypoints & structure',starter_test_title:'Run tests',starter_test_desc:'Verify test suite & lint checks',starter_git_title:'Check Git status',starter_git_desc:'View diffs & changed files',starter_build_title:'Create release build',starter_build_desc:'Build Play Store / project artifacts',copy:'Copy',copied:'Copied!',scroll_to_bottom:'Scroll to bottom',thinking:'Thinking & Planning',thinking_desc:'Analyzing task & planning next step...',step_info:'Step {step} of {max}',edited:'Edited',explored:'Explored',explored_file:'Explored {file}',explored_files:'Explored {count} files',searched_text:'Searched for {query}',explored_project_structure:'Explored project structure',ran_command:'Ran command',ran_commands:'Ran {count} commands',exploring_browser:'Exploring browser',preview_badge:'Preview',goal:'Goal',working_indicator:'Working...',completed:'Completed',files_with_changes:'{count} Files With Changes',outbox_queued:'Offline — prompt queued locally ({count} pending). Will send automatically when back online.',outbox_flushed:'Sent {count} queued offline prompt(s).',outbox_badge:'Offline queue: {count}',steer_sent:'Steering note sent to running agent.',steer_placeholder:'Send steering note to running agent...',check_update:'Check for App Update',update_checking:'Checking release APK on PC …',update_available:'Release APK v{version} available (SHA-256: {sha}…)',update_unavailable:'No newer release APK found on PC.',frame_ok:'✓ Frame OK',frame_issue:'⚠ {issue}',push_endpoint_label:'UnifiedPush endpoint (Zero-Secret)',push_save:'Save',push_saved:'UnifiedPush endpoint registered ({count} device(s)).',push_invalid:'Please enter a valid HTTPS UnifiedPush URL.'}
+de:{show_tasks_tab:'Tasks-Reiter anzeigen',voice_output_label:'Sprachausgabe (TTS)',speak_aloud:'Vorlesen',stop_speech:'Stoppen',pair_title:'LocalCode koppeln',pair_help:'Scanne den QR-Code auf deinem Desktop-Bildschirm oder gib den 8-stelligen Code ein.',scan_qr:'QR-Code scannen',or_manual:'oder Code manuell eingeben',pair_button:'Verbinden',pair_failed:'Kopplung fehlgeschlagen.',waiting_pc_approval:'Warte auf Bestätigung am PC …',pair_rejected:'Kopplung auf dem PC abgelehnt.',pair_expired:'Kopplungsanfrage abgelaufen.',auto_pair_btn:'Automatisch koppeln',tasks:'Tasks',projects:'Projekte',trash:'Papierkorb',approve:'Genehmigen',review:'Chat & Review',preview_tab:'Ausführen',files_tab:'Dateien & Git',terminal_tab:'Terminal',new_task:'Neue Aufgabe',placeholder:'Nachricht an LocalCode...',search_placeholder:'Suche...',history:'Verlauf',upload:'Dateien anhängen',voice:'Spracheingabe',voice_unavailable:'Spracheingabe ist auf diesem Gerät nicht verfügbar.',voice_failed:'Spracheingabe fehlgeschlagen.',no_projects:'Keine Projekte gefunden.',no_events:'Noch kein Verlauf.',pending_none:'Keine offene Genehmigung.',approve_once:'Genehmigen',approve_project:'Immer erlauben',reject:'Ablehnen',running:'Läuft',ready:'Bereit',agent_working:'Agent arbeitet',mission:'Mission',mission_running:'Read-only-Mission läuft auf dem Windows-Rechner.',select_project:'Projekt auswählen',new_chat:'Neue Aufgabe starten',create_project:'Neues Projekt',create_folder:'Neuer Ordner',delete_project:'Projekt/Ordner löschen…',project_tools:'Projektverwaltung',project_help:'Neues Projekt erstellt README.md, AGENTS.md und STATE.md. Neuer Ordner bleibt absichtlich leer. Nichtleere Projekte werden in den LocalCode-Papierkorb verschoben und können wiederhergestellt werden.',project_name:'Name des neuen Projekts',folder_name:'Name des neuen leeren Ordners',created:'Projekt angelegt',folder_created:'Leerer Ordner angelegt',nothing_selected:'Bitte zuerst ein Projekt oder einen Ordner auswählen.',delete_empty:'Der Ordner ist leer und wird nach dieser Bestätigung direkt gelöscht. Wirklich löschen?',delete_full:'Dieser Projektordner enthält {files} Dateien, {dirs} Unterordner und {bytes} Bytes. Er wird in den LocalCode-Papierkorb verschoben und kann wiederhergestellt werden. Gib exakt den Projektnamen ein:',delete_mismatch:'Name stimmt nicht exakt. Es wurde nichts gelöscht.',quarantine_done:'Projekt wurde in den Papierkorb verschoben und kann wiederhergestellt werden.',trash_empty:'Papierkorb ist leer.',restore:'Wiederherstellen',restore_done:'Projekt wiederhergestellt.',purge:'Dauerhaft löschen…',purge_prompt:'Dauerhaftes Löschen kann nicht rückgängig gemacht werden. Gib exakt PURGE {project} ein.',purge_done:'Projekt wurde dauerhaft aus dem Papierkorb gelöscht.',trash_meta:'{files} Dateien · {dirs} Ordner · {bytes} Bytes',runners_title:'Erkannte Projekt-Aktionen',runners_empty:'Keine ausführbaren Entrypoints oder Test-Runner in diesem Projekt erkannt.',open_preview:'Live-Vorschau laden',reload_preview:'Neu laden',fullscreen:'Vollbild',exit_fullscreen:'Vollbild beenden',verify_runtime:'Laufzeit & Browser prüfen',verifying_runtime:'Prüfe Laufzeit, Tests & Browser…',preview_errors_title:'Laufzeit- / Konsolenfehler erkannt',fix_errors_btn:'Fehler direkt an Agent senden',preview_no_web:'Kein Web-Entrypoint (z. B. index.html) im Projekt gefunden. Starte Befehle im Terminal oder lasse den Agenten eine Anwendung erstellen.',files_title:'Workspace-Dateien',file_save:'Speichern',file_saved:'Datei gespeichert.',git_title:'Git-Status & Diff',git_init:'Git initialisieren',git_commit:'Änderungen committen',git_commit_prompt:'Commit-Nachricht eingeben:',git_clean:'Arbeitsverzeichnis ist sauber.',terminal_title:'Interaktives Terminal (PTY)',terminal_start:'Shell starten',terminal_send:'Senden',terminal_refresh:'Ausgabe lesen',terminal_kill:'Beenden',terminal_placeholder:'Befehl eingeben (z. B. node --test)...',followup_preview:'▶ Live öffnen',followup_verify:'🧪 Laufzeit prüfen',followup_files:'📁 Dateien & Git',followup_extend:'➕ Weiter ausbauen',plan_title:'Arbeitsplan (.localcode/plan.json)',fix_errors_prompt:'Behebe folgende echte Laufzeit-/Konsolenfehler aus der Live-Vorschau und verifiziere das Projekt anschließend erneut:\n',extend_prompt:'Baue das Projekt weiter aus: ',file_too_large:'{name} ist größer als 32 MiB.',max_files:'Maximal {count} Dateien.',total_too_large:'Anhänge überschreiten zusammen 96 MiB.',settings:'Einstellungen',engine_label:'Coding-Engine',active_model:'Aktives Modell',server_url:'Host-Adresse',app_version:'App-Version',check_app_update:'Nach App-Update suchen',checking_app_update:'Prüfe auf App-Updates …',update_up_to_date:'LocalCode-App ist aktuell.',update_available_browser:'Android-APK v{version} steht bereit und wird geladen …',update_none_available:'Kein Android-APK-Paket auf dem Host oder Release-Feed gefunden.',run_diag:'Systemdiagnose prüfen',disconnect:'Gerät entkoppeln',disconnect_confirm:'Möchtest du dieses Gerät wirklich von LocalCode entkoppeln?',switch_project_confirm:'Möchtest du wirklich zum Projekt "{project}" wechseln?',starter_analyze_title:'Architektur analysieren',starter_analyze_desc:'Dateien, Entrypoints & Aufbau erfassen',starter_test_title:'Tests ausführen',starter_test_desc:'Testsuite & Linting verifizieren',starter_git_title:'Git-Status prüfen',starter_git_desc:'Diffs & geänderte Dateien anzeigen',starter_build_title:'Ausführen & Vorschau',starter_build_desc:'Live-App starten & Laufzeit prüfen',copy:'Kopieren',copied:'Kopiert!',scroll_to_bottom:'Nach unten scrollen',thinking:'Planung & Inferenz',thinking_desc:'Analysiere Aufgabe & plane nächsten Schritt...',step_info:'Schritt {step} von {max}',edited:'Bearbeitet',explored:'Erkundet',explored_file:'Datei {file} untersucht',explored_files:'{count} Dateien untersucht',searched_text:'Suche nach {query}',explored_project_structure:'Projektstruktur analysiert',ran_command:'Befehl ausgeführt',ran_commands:'{count} Befehle ausgeführt',exploring_browser:'Browser-Aktion',preview_badge:'Preview',goal:'Ziel',working_indicator:'Arbeite...',completed:'Abgeschlossen',files_with_changes:'{count} Dateien geändert',review_changes:'Prüfen',collapse_all:'Zuklappen',no_diff_preview:'Keine Diff-Vorschau verfügbar.',outbox_queued:'Offline — Nachricht lokal zwischengespeichert ({count} ausstehend). Wird bei Verbindung automatisch gesendet.',outbox_flushed:'{count} zwischengespeicherte Nachricht(en) wurden gesendet.',outbox_badge:'Offline-Warteschlange: {count}',steer_sent:'Hinweis an laufenden Agenten gesendet.',steer_placeholder:'Hinweis an laufenden Agenten senden...',check_update:'Auf App-Update prüfen',update_checking:'Prüfe Release-APK auf dem PC …',update_available:'Release-APK v{version} verfügbar (SHA-256: {sha}…)',update_unavailable:'Keine neuere Release-APK auf dem PC gefunden.',frame_ok:'✓ Frame OK',frame_issue:'⚠ {issue}',push_endpoint_label:'UnifiedPush-Endpunkt (Zero-Secret)',push_save:'Speichern',push_saved:'UnifiedPush-Endpunkt registriert ({count} Gerät(e)).',push_invalid:'Bitte eine gültige HTTPS-UnifiedPush-URL eingeben.',approval_minimized_pill:'⚠ Genehmigung offen · Tippen zum Öffnen',minimize_approval:'Minimieren',approval_submitting:'Sende Entscheidung …',approval_failed:'Genehmigung konnte nicht übermittelt werden: ',diff_truncated_show_all:'Alle {total} Zeilen anzeigen ({hidden} ausgeblendet)',runtime_error_title:'UI-Fehler abgefangen: ',reload_ui:'Neu laden',supermodel_on:'Supermodell: AN',supermodel_off:'Supermodell: AUS',approve_project_all:'✓ Projekt immer genehmigen',project_auto_approve_label:'Projekt immer genehmigen',project_auto_approve_hint:'Keine Rückfragen mehr für „{project}“ (kritische Sicherheits-Sperren bleiben aktiv)',project_auto_approve_none:'Kein Projekt ausgewählt',reset_project_approvals:'Projekt-Freigaben zurücksetzen',reset_single:'Zurücksetzen',project_auto_approve_enabled_msg:'Auto-Freigabe für „{project}“ aktiviert.',project_auto_approve_disabled_msg:'Auto-Freigabe für „{project}“ deaktiviert.',project_approvals_reset_done:'Freigaben für „{project}“ wurden zurückgesetzt.',project_approvals_reset_confirm:'Alle dauerhaften Freigaben und Auto-Genehmigung für „{project}“ zurücksetzen?'},
+en:{show_tasks_tab:'Show Tasks tab',voice_output_label:'Voice output (TTS)',speak_aloud:'Read aloud',stop_speech:'Stop',pair_title:'Pair LocalCode',pair_help:'Scan the QR code on your desktop screen or enter the 8-digit code.',scan_qr:'Scan QR code',or_manual:'or enter code manually',pair_button:'Connect',pair_failed:'Pairing failed.',waiting_pc_approval:'Waiting for confirmation on PC …',pair_rejected:'Pairing rejected on PC.',pair_expired:'Pairing request expired.',auto_pair_btn:'Auto pair',tasks:'Tasks',projects:'Projects',trash:'Trash',approve:'Approve',review:'Chat & Review',preview_tab:'Run',files_tab:'Files & Git',terminal_tab:'Terminal',new_task:'New task',placeholder:'Message LocalCode...',search_placeholder:'Search...',history:'History',upload:'Attach files',voice:'Voice input',voice_unavailable:'Voice input is not available on this device.',voice_failed:'Voice input failed.',no_projects:'No projects found.',no_events:'No history yet.',pending_none:'No pending approval.',approve_once:'Approve',approve_project:'Always allow',reject:'Reject',running:'Running',ready:'Ready',agent_working:'Agent is working',mission:'Mission',mission_running:'Read-only Mission is running on the Windows host.',select_project:'Select project',new_chat:'Start new task',create_project:'New project',create_folder:'New folder',delete_project:'Delete project/folder…',project_tools:'Project management',project_help:'New project creates README.md, AGENTS.md and STATE.md. New folder stays intentionally empty. Non-empty projects are moved to LocalCode Trash and can be restored.',project_name:'Name of the new project',folder_name:'Name of the new empty folder',created:'Project created',folder_created:'Empty folder created',nothing_selected:'Select a project or folder first.',delete_empty:'The folder is empty and will be deleted directly after this confirmation. Delete it now?',delete_full:'This project folder contains {files} files, {dirs} subfolders and {bytes} bytes. It will be moved to LocalCode Trash and can be restored. Type the exact project name:',delete_mismatch:'The name did not match exactly. Nothing was deleted.',quarantine_done:'Project moved to Trash and can be restored.',trash_empty:'Trash is empty.',restore:'Restore',restore_done:'Project restored.',purge:'Permanently purge…',purge_prompt:'Permanent purge cannot be undone. Type exactly PURGE {project}.',purge_done:'Project permanently purged from Trash.',trash_meta:'{files} files · {dirs} folders · {bytes} bytes',runners_title:'Detected Project Actions',runners_empty:'No runnable entrypoints or test runners detected in this workspace yet.',open_preview:'Load Live Preview',reload_preview:'Reload',fullscreen:'Fullscreen',exit_fullscreen:'Exit Fullscreen',verify_runtime:'Verify Runtime & Browser',verifying_runtime:'Verifying runtime, tests & browser…',preview_errors_title:'Runtime / Console Errors Captured',fix_errors_btn:'Send Errors to Agent to Fix',preview_no_web:'No web entrypoint (e.g. index.html) found in this project. Use Terminal to run commands or ask the agent to create an app.',files_title:'Workspace Files',file_save:'Save',file_saved:'File saved.',git_title:'Git Status & Diff',git_init:'Initialize Git',git_commit:'Commit Changes',git_commit_prompt:'Enter commit message:',git_clean:'Working tree is clean.',terminal_title:'Interactive Terminal (PTY)',terminal_start:'Start Shell',terminal_send:'Send',terminal_refresh:'Read Output',terminal_kill:'Kill',terminal_placeholder:'Enter command (e.g. node --test)...',followup_preview:'▶ Open Live',followup_verify:'🧪 Verify Runtime',followup_files:'📁 Files & Git',followup_extend:'➕ Continue Building',plan_title:'Execution Plan (.localcode/plan.json)',fix_errors_prompt:'Fix the following real runtime/console errors captured in live preview and re-verify the project:\n',extend_prompt:'Continue extending the project: ',file_too_large:'{name} is larger than 32 MiB.',max_files:'Up to {count} files are allowed.',total_too_large:'Attachments exceed the combined 96 MiB limit.',settings:'Settings',engine_label:'Coding engine',active_model:'Active model',server_url:'Host address',app_version:'App version',check_app_update:'Check for app update',checking_app_update:'Checking for app updates …',update_up_to_date:'LocalCode app is up to date.',update_available_browser:'Android APK v{version} is available and downloading …',update_none_available:'No Android APK package found on host or release feed.',run_diag:'Check system diagnostics',disconnect:'Unpair device',disconnect_confirm:'Do you really want to unpair this device from LocalCode?',switch_project_confirm:'Do you really want to switch to project "{project}"?',starter_analyze_title:'Analyze architecture',starter_analyze_desc:'Inspect files, entrypoints & structure',starter_test_title:'Run tests',starter_test_desc:'Verify test suite & lint checks',starter_git_title:'Check Git status',starter_git_desc:'View diffs & changed files',starter_build_title:'Run & Live Preview',starter_build_desc:'Launch live app & verify runtime',copy:'Copy',copied:'Copied!',scroll_to_bottom:'Scroll to bottom',thinking:'Thinking & Planning',thinking_desc:'Analyzing task & planning next step...',step_info:'Step {step} of {max}',edited:'Edited',explored:'Explored',explored_file:'Explored {file}',explored_files:'Explored {count} files',searched_text:'Searched for {query}',explored_project_structure:'Explored project structure',ran_command:'Ran command',ran_commands:'Ran {count} commands',exploring_browser:'Exploring browser',preview_badge:'Preview',goal:'Goal',working_indicator:'Working...',completed:'Completed',files_with_changes:'{count} files changed',review_changes:'Review',collapse_all:'Collapse',no_diff_preview:'No diff preview available.',outbox_queued:'Offline — prompt queued locally ({count} pending). Will send automatically when back online.',outbox_flushed:'Sent {count} queued offline prompt(s).',outbox_badge:'Offline queue: {count}',steer_sent:'Steering note sent to running agent.',steer_placeholder:'Send steering note to running agent...',check_update:'Check for App Update',update_checking:'Checking release APK on PC …',update_available:'Release APK v{version} available (SHA-256: {sha}…)',update_unavailable:'No newer release APK found on PC.',frame_ok:'✓ Frame OK',frame_issue:'⚠ {issue}',push_endpoint_label:'UnifiedPush endpoint (Zero-Secret)',push_save:'Save',push_saved:'UnifiedPush endpoint registered ({count} device(s)).',push_invalid:'Please enter a valid HTTPS UnifiedPush URL.',approval_minimized_pill:'⚠ Approval pending · Tap to open',minimize_approval:'Minimize',approval_submitting:'Sending decision …',approval_failed:'Approval could not be submitted: ',diff_truncated_show_all:'Show all {total} lines ({hidden} hidden)',runtime_error_title:'UI error caught: ',reload_ui:'Reload',supermodel_on:'Supermodel: ON',supermodel_off:'Supermodel: OFF',approve_project_all:'✓ Always approve project',project_auto_approve_label:'Always approve this project',project_auto_approve_hint:'No more prompts for "{project}" (critical security blocks remain active)',project_auto_approve_none:'No project selected',reset_project_approvals:'Reset project approvals',reset_single:'Reset',project_auto_approve_enabled_msg:'Auto-approve enabled for "{project}".',project_auto_approve_disabled_msg:'Auto-approve disabled for "{project}".',project_approvals_reset_done:'Approvals for "{project}" have been reset.',project_approvals_reset_confirm:'Reset all persistent approvals and auto-approve for "{project}"?'}
 };
 
 const lang=(navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';
@@ -1544,21 +1876,37 @@ function clearAuthToken(){
   try{sessionStorage.removeItem('localcodeRemoteToken')}catch(e){}
   try{localStorage.removeItem('localcodeRemoteToken')}catch(e){}
 }
-const state={token:loadAuthToken(),status:null,projects:[],projectsRoot:'',quarantine:[],threads:[],events:[],pending:null,currentThread:'',project:localStorage.getItem('localcodeRemoteLastProject')||'',projectInitialized:false,syncedProject:'',runningProjects:[],files:[],view:'new',es:null,sending:false,flushingOutbox:false,preferredEngine:localStorage.getItem('localcodeRemoteEngine')||'native',engineSynced:false,showTasksTab:localStorage.getItem('localcodeRemoteShowTasksTab')==='true',ttsEnabled:localStorage.getItem('localcodeRemoteTTS')==='true'};
-const viewOrder=['new','tasks','projects','trash','review'];
+const state={token:loadAuthToken(),status:null,projects:[],projectsRoot:'',quarantine:[],threads:[],events:[],pending:null,approvalMinimized:false,lastApprovalKey:'',approvingInFlight:false,approvalError:'',lastEventsSig:'',lastThreadRendered:'',refreshInFlight:false,currentThread:'',project:localStorage.getItem('localcodeRemoteLastProject')||'',projectInitialized:false,syncedProject:'',runningProjects:[],files:[],view:'new',es:null,sending:false,flushingOutbox:false,preferredEngine:localStorage.getItem('localcodeRemoteEngine')||'native',engineSynced:false,showTasksTab:localStorage.getItem('localcodeRemoteShowTasksTab')==='true',ttsEnabled:localStorage.getItem('localcodeRemoteTTS')==='true',projectRunners:[],projectRunnersFor:'',previewUrl:'',previewEntry:'index.html',previewFullscreen:false,previewErrors:[],verifyReport:null,verifyLoading:false,workspaceFiles:[],workspaceFilesFor:'',activeFilePath:'',activeFileContent:'',fileSaving:false,gitSummary:null,ptySessionId:'',ptyOutput:'',ptyBusy:false,workspacePlan:null};
+const viewOrder=['new','tasks','review','preview','files','terminal','projects','trash'];
 const engineOptions=[['native','LocalCode Native'],['aider','Aider'],['opencode','OpenCode'],['claw','Claw Code']];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function saveActiveProject(p){
   if(!p)return;
+  const changed=state.project!==p;
   state.project=p;
   state.projectInitialized=true;
   state.syncedProject=p;
+  if(changed){
+    state.projectRunners=[];
+    state.projectRunnersFor='';
+    state.previewUrl='';
+    state.previewErrors=[];
+    state.verifyReport=null;
+    state.workspaceFiles=[];
+    state.workspaceFilesFor='';
+    state.activeFilePath='';
+    state.activeFileContent='';
+    state.gitSummary=null;
+    state.workspacePlan=null;
+    state.lastEventsSig='';
+  }
   localStorage.setItem('localcodeRemoteLastProject',p);
   if(window.LocalCodeAndroid?.setLastProject){
     try{window.LocalCodeAndroid.setLastProject(p)}catch(e){}
   }
   api('/remote/api/select-project',{method:'POST',body:JSON.stringify({path:p})}).catch(()=>{});
+  loadProjectRunners(true).catch(()=>{});
 }
 
 function haptic(ms=25){
@@ -1600,27 +1948,26 @@ function stopSpeech(){
   }
 }
 window.stopSpeech=stopSpeech;
+function stopSpeaking(){stopSpeech()}
+window.stopSpeaking=stopSpeaking;
 
 function copyCode(btn){
   const block=btn.closest('.code, .diff-box');
   if(!block)return;
   const target=block.querySelector('code')||block;
+  if(!navigator.clipboard?.writeText)return;
   navigator.clipboard.writeText(target.innerText).then(()=>{
     const old=btn.textContent;
     btn.textContent=t('copied');
     setTimeout(()=>btn.textContent=old,1500);
   }).catch(()=>{});
 }
+window.copyCode=copyCode;
 
-
-function formatDiff(raw){
-  if(!raw)return '';
-  const lines=String(raw).split('\n');
-  const isDiff=lines.some(l=>l.startsWith('--- ')||l.startsWith('+++ ')||l.startsWith('@@ ')||(l.startsWith('+')&&!l.startsWith('+++'))||(l.startsWith('-')&&!l.startsWith('---')));
-  if(!isDiff){
-    return `<div class="code"><div class="code-header"><span>Output</span><button class="copy-code-btn" type="button" onclick="copyCode(this)">${t('copy')}</button></div><pre><code>${esc(raw)}</code></pre></div>`;
-  }
-  let html=`<div class="diff-box"><div class="code-header" style="margin:0 10px 6px;padding-top:4px;"><span>Diff</span><button class="copy-code-btn" type="button" onclick="copyCode(this)">${t('copy')}</button></div>`;
+const diffFullStore=new Map();
+let diffStoreSeq=0;
+function renderDiffLinesHTML(lines){
+  let html='';
   for(const line of lines){
     if(line.startsWith('---')||line.startsWith('+++')){
       html+=`<div class="diff-line diff-meta"><span class="diff-sign">·</span><span class="diff-text">${esc(line)}</span></div>`;
@@ -1635,8 +1982,44 @@ function formatDiff(raw){
       html+=`<div class="diff-line diff-ctx"><span class="diff-sign"> </span><span class="diff-text">${esc(text)}</span></div>`;
     }
   }
-  html+='</div>';
   return html;
+}
+window.expandTruncatedDiff=btn=>{
+  const id=btn?.dataset?.diffId;
+  const raw=id?diffFullStore.get(id):null;
+  if(!raw)return;
+  const box=btn.closest('.diff-box, .code');
+  if(!box)return;
+  const lines=String(raw).split('\n');
+  if(box.classList.contains('diff-box')){
+    box.innerHTML=`<div class="code-header" style="margin:0 10px 6px;padding-top:4px;"><span>Diff</span><button class="copy-code-btn" type="button" onclick="copyCode(this)">${esc(t('copy'))}</button></div>`+renderDiffLinesHTML(lines);
+  }else{
+    box.innerHTML=`<div class="code-header"><span>Output</span><button class="copy-code-btn" type="button" onclick="copyCode(this)">${esc(t('copy'))}</button></div><pre><code>${esc(raw)}</code></pre>`;
+  }
+};
+
+function formatDiff(raw,opts={}){
+  if(!raw)return '';
+  const text=String(raw);
+  const lines=text.split('\n');
+  const maxLines=Number(opts.maxLines)>0?Number(opts.maxLines):350;
+  const truncated=lines.length>maxLines;
+  let storeId='';
+  if(truncated){
+    if(diffFullStore.size>60){
+      const firstKey=diffFullStore.keys().next().value;
+      if(firstKey)diffFullStore.delete(firstKey);
+    }
+    storeId='diff-'+(++diffStoreSeq);
+    diffFullStore.set(storeId,text);
+  }
+  const visibleLines=truncated?lines.slice(0,maxLines):lines;
+  const expandBtn=truncated?`<button type="button" class="diff-expand-btn" data-diff-id="${storeId}" onclick="expandTruncatedDiff(this)">${esc(t('diff_truncated_show_all',{total:lines.length,hidden:lines.length-maxLines}))}</button>`:'';
+  const isDiff=lines.some(l=>l.startsWith('--- ')||l.startsWith('+++ ')||l.startsWith('@@ ')||(l.startsWith('+')&&!l.startsWith('+++'))||(l.startsWith('-')&&!l.startsWith('---')));
+  if(!isDiff){
+    return `<div class="code"><div class="code-header"><span>Output</span><button class="copy-code-btn" type="button" onclick="copyCode(this)">${esc(t('copy'))}</button></div><pre><code>${esc(visibleLines.join('\n'))}</code></pre>${expandBtn}</div>`;
+  }
+  return `<div class="diff-box"><div class="code-header" style="margin:0 10px 6px;padding-top:4px;"><span>Diff</span><button class="copy-code-btn" type="button" onclick="copyCode(this)">${esc(t('copy'))}</button></div>${renderDiffLinesHTML(visibleLines)}${expandBtn}</div>`;
 }
 
 function renderMarkdown(raw){
@@ -1727,9 +2110,9 @@ async function checkAppUpdateNow(){
 async function tryAutoPair(){if(state.pairingInFlight)return false;const errEl=$('#pairError');try{if(errEl)errEl.textContent=t('waiting_pc_approval');const r=await api('/remote/api/pair',{method:'POST',body:JSON.stringify({auto:true,device_name:getDeviceName()})});if(r.token){saveAuthToken(r.token);syncAndroidUpdateToken();if(errEl)errEl.textContent='';showApp();if(window.LocalCodeAndroid?.onAppReady){try{window.LocalCodeAndroid.onAppReady()}catch(e){}}await refresh();connectEvents();return true}if(r.pending&&r.request_id){if(errEl)errEl.textContent=t('waiting_pc_approval');const reqId=r.request_id;for(let i=0;i<40;i++){if(state.token||state.pairingInFlight)return !!state.token;const statusRes=await api(`/remote/api/pair-status?request_id=${encodeURIComponent(reqId)}`);if(statusRes.token){saveAuthToken(statusRes.token);syncAndroidUpdateToken();if(errEl)errEl.textContent='';showApp();if(window.LocalCodeAndroid?.onAppReady){try{window.LocalCodeAndroid.onAppReady()}catch(e){}}await refresh();connectEvents();return true}else if(statusRes.rejected){if(errEl)errEl.textContent=t('pair_rejected');return false}else if(statusRes.expired){if(errEl)errEl.textContent=t('pair_expired');return false}await new Promise(res=>setTimeout(res,1200))}}}catch(e){if(errEl)errEl.textContent=''}return false}
 async function pair(ev){ev?.preventDefault();const btn=$('#pairBtn');const code=($('#pairCode')?.value||'').trim();if(!code||state.pairingInFlight)return false;state.pairingInFlight=true;try{btn.disabled=true;$('#pairError').textContent='';const r=await api('/remote/api/pair',{method:'POST',body:JSON.stringify({code,device_name:getDeviceName()})});if(r.token){saveAuthToken(r.token);syncAndroidUpdateToken();$('#pairCode').value='';$('#pairError').textContent='';if(window.history&&window.history.replaceState){window.history.replaceState(null,'',window.location.pathname)}showApp();if(window.LocalCodeAndroid?.onAppReady){try{window.LocalCodeAndroid.onAppReady()}catch(e){}}await refresh();connectEvents();state.pairingInFlight=false;return true}}catch(e){showPair();$('#pairError').textContent=t('pair_failed')+' '+e.message}finally{btn.disabled=false}state.pairingInFlight=false;return false}
 async function pairWithCode(rawCode){const clean=String(rawCode||'').trim();if(!clean)return false;if($('#pairCode'))$('#pairCode').value=clean;return pair()}
-async function refresh(){try{state.status=await api('/remote/api/status');syncAndroidUpdateToken();await ensurePreferredEngine();const p=await api('/remote/api/projects');state.projects=p.projects||[];state.projectsRoot=p.root||state.status.root_dir||'';if(!state.projectInitialized){state.projectInitialized=true;const savedProj=localStorage.getItem('localcodeRemoteLastProject')||(window.LocalCodeAndroid?.getLastProject?window.LocalCodeAndroid.getLastProject():'')||'';if(savedProj&&state.projects.some(pr=>pr.path===savedProj||pr.name===savedProj)){const match=state.projects.find(pr=>pr.path===savedProj||pr.name===savedProj);if(match){state.project=match.path}}else if(!state.project&&state.projects.length){state.project=state.projects[0].path}if(state.project){localStorage.setItem('localcodeRemoteLastProject',state.project);if(window.LocalCodeAndroid?.setLastProject){try{window.LocalCodeAndroid.setLastProject(state.project)}catch(e){}}if(state.syncedProject!==state.project){state.syncedProject=state.project;api('/remote/api/select-project',{method:'POST',body:JSON.stringify({path:state.project})}).catch(()=>{})}}}else if(!state.project&&state.projects.length){state.project=state.projects[0].path}const q=await api('/remote/api/project-quarantine');state.quarantine=q.quarantine||[];const th=await api('/remote/api/threads');state.threads=th.threads||[];state.currentThread=th.current||state.status.current_thread||'';const snap=await api('/remote/api/snapshot'+(state.currentThread?`?thread_id=${encodeURIComponent(state.currentThread)}`:''));state.events=snap.events||[];state.pending=snap.pending||null;if(!state.project){state.project=snap.project||state.status.project||''}state.runningProjects=snap.running_projects||state.status?.running_projects||(state.status?.running&&state.status?.project?[state.status.project]:[]);render();$('#dot').className='status-dot on';if(!state.status?.running&&loadOfflineOutbox().length){flushOfflineOutbox().catch(()=>{})}if(window.LocalCodeAndroid?.onAppReady){try{window.LocalCodeAndroid.onAppReady()}catch(e){}}}catch(e){$('#dot').className='status-dot warn';const msg=String(e.message||'').toLowerCase();if(msg.includes('remote token required')||msg.includes('401')||msg.includes('unauthorized')){clearAuthToken();showPair()}else console.warn(e)}}
+async function refresh(){if(!state.token||state.refreshInFlight)return;state.refreshInFlight=true;try{state.status=await api('/remote/api/status');syncAndroidUpdateToken();await ensurePreferredEngine();const p=await api('/remote/api/projects');state.projects=p.projects||[];state.projectsRoot=p.root||state.status.root_dir||'';if(!state.projectInitialized){state.projectInitialized=true;const savedProj=localStorage.getItem('localcodeRemoteLastProject')||(window.LocalCodeAndroid?.getLastProject?window.LocalCodeAndroid.getLastProject():'')||'';if(savedProj&&state.projects.some(pr=>pr.path===savedProj||pr.name===savedProj)){const match=state.projects.find(pr=>pr.path===savedProj||pr.name===savedProj);if(match){state.project=match.path}}else if(!state.project&&state.projects.length){state.project=state.projects[0].path}if(state.project){localStorage.setItem('localcodeRemoteLastProject',state.project);if(window.LocalCodeAndroid?.setLastProject){try{window.LocalCodeAndroid.setLastProject(state.project)}catch(e){}}if(state.syncedProject!==state.project){state.syncedProject=state.project;api('/remote/api/select-project',{method:'POST',body:JSON.stringify({path:state.project})}).catch(()=>{})}}}else if(!state.project&&state.projects.length){state.project=state.projects[0].path}const q=await api('/remote/api/project-quarantine');state.quarantine=q.quarantine||[];const th=await api('/remote/api/threads');state.threads=th.threads||[];state.currentThread=th.current||state.status.current_thread||'';const snap=await api('/remote/api/snapshot'+(state.currentThread?`?thread_id=${encodeURIComponent(state.currentThread)}`:''));state.events=snap.events||[];state.runProgress=snap.run_progress||null;const nextPending=snap.pending||null;if(!nextPending){state.approvalMinimized=false;state.approvalError=''}else if(state.pending?.id&&nextPending.id&&state.pending.id!==nextPending.id){state.approvalMinimized=false;state.approvalError=''}state.pending=nextPending;if(!state.project){state.project=snap.project||state.status.project||''}state.runningProjects=snap.running_projects||state.status?.running_projects||(state.status?.running&&state.status?.project?[state.status.project]:[]);render();$('#dot').className='status-dot on';if(!state.status?.running&&loadOfflineOutbox().length){flushOfflineOutbox().catch(()=>{})}if(window.LocalCodeAndroid?.onAppReady){try{window.LocalCodeAndroid.onAppReady()}catch(e){}}}catch(e){$('#dot').className='status-dot warn';const msg=String(e.message||'').toLowerCase();if(msg.includes('remote token required')||msg.includes('401')||msg.includes('unauthorized')){clearAuthToken();showPair()}else console.warn(e)}finally{state.refreshInFlight=false}}
 function renderNavTabs(){const btn=$('#tasksTabBtn')||document.querySelector('.tab[data-view="tasks"]');if(btn)btn.classList.toggle('hidden',!state.showTasksTab);const toggle=$('#showTasksTabToggle');if(toggle)toggle.checked=!!state.showTasksTab}
-function render(){const running=!!state.status?.running,mission=running&&state.status?.run_phase==='mission-read-only';$('#subtitle').textContent=[mission?t('mission'):state.status?.editing_engine,state.status?.model,running?t('running'):t('ready')].filter(Boolean).join(' · ');$('#modelPillText').textContent=(state.status?.model||'Auto').split(':')[0];$('#stopBtn').classList.toggle('hidden',!running);syncMobileSupermodelBtn();renderNavTabs();renderEngineSelect();renderProjectSelect();renderDrawer();renderTasks();renderProjectTools();renderTrash();renderEvents();renderApproval();renderNew();renderFiles();updateSettingsView()}
+function render(){const running=!!state.status?.running,mission=running&&state.status?.run_phase==='mission-read-only';$('#subtitle').textContent=[mission?t('mission'):state.status?.editing_engine,state.status?.model,running?t('running'):t('ready')].filter(Boolean).join(' · ');$('#modelPillText').textContent=(state.status?.model||'Auto').split(':')[0];$('#stopBtn').classList.toggle('hidden',!running);syncMobileSupermodelBtn();renderNavTabs();renderEngineSelect();renderProjectSelect();renderDrawer();renderTasks();renderProjectTools();renderPreview();renderWorkspaceFiles();renderTerminal();renderTrash();renderEvents();renderApproval();renderNew();renderFiles();updateSettingsView()}
 function updateSendState(){const running=!!state.status?.running,hasMsg=!!$('#prompt').value.trim(),canSteer=running&&hasMsg&&!state.files.length;$('#sendBtn').disabled=state.sending||((!hasMsg&&!state.files.length)||(running&&!canSteer))}
 function renderEngineSelect(){const sel=$('#engineSelect');if(!sel)return;const selected=state.status?.editing_engine||state.preferredEngine||'native';sel.innerHTML=engineOptions.map(([value,label])=>`<option value="${value}"${value===selected?' selected':''}>${label}</option>`).join('');sel.disabled=!!state.status?.running}
 function renderProjectSelect(){const sel=$('#projectSelect');sel.innerHTML=(state.projects.length?'':`<option value="">${t('select_project')}</option>`)+state.projects.map(p=>`<option value="${esc(p.path)}"${p.path===state.project?' selected':''}>${esc(p.name)}</option>`).join('')}
@@ -1752,6 +2135,79 @@ function updateSettingsView(){
   }
   const ttsBox=$('#ttsToggle');
   if(ttsBox)ttsBox.checked=!!state.ttsEnabled;
+  renderProjectAutoApproveSettings();
+}
+function isProjectPathAutoApproved(projPath){
+  if(!projPath)return false;
+  const norm=String(projPath).replace(/[\/\\]+$/,'').toLowerCase();
+  const list=state.status?.auto_approve_projects||[];
+  return list.some(p=>String(p||'').replace(/[\/\\]+$/,'').toLowerCase()===norm);
+}
+function renderProjectAutoApproveSettings(){
+  const toggle=$('#projectAutoApproveToggle');
+  const sub=$('#projectAutoApproveSub');
+  const listEl=$('#autoApproveProjectsList');
+  const resetBtn=$('#resetProjectApprovalsBtn');
+  const activeProj=state.project||state.status?.project||'';
+  const activeName=projectName(activeProj);
+  const enabled=isProjectPathAutoApproved(activeProj);
+  if(toggle){
+    toggle.disabled=!activeProj;
+    toggle.checked=enabled;
+  }
+  if(sub){
+    sub.textContent=activeProj?t('project_auto_approve_hint',{project:activeName||activeProj}):t('project_auto_approve_none');
+  }
+  if(resetBtn){
+    resetBtn.disabled=!activeProj&&!(state.status?.auto_approve_projects?.length);
+  }
+  if(listEl){
+    const approvedList=state.status?.auto_approve_projects||[];
+    if(!approvedList.length){
+      listEl.classList.add('hidden');
+      listEl.innerHTML='';
+    }else{
+      listEl.classList.remove('hidden');
+      listEl.innerHTML=approvedList.map(p=>{
+        const label=projectName(p)||p;
+        return `<div class="auto-approve-row"><span class="auto-approve-row-name" title="${esc(p)}">✓ ${esc(label)}</span><button type="button" class="auto-approve-reset-chip" data-reset-auto-proj="${esc(p)}">${esc(t('reset_single'))}</button></div>`;
+      }).join('');
+      listEl.querySelectorAll('[data-reset-auto-proj]').forEach(btn=>{
+        btn.onclick=async()=>{
+          const target=btn.dataset.resetAutoProj;
+          await resetProjectApprovalsFor(target);
+        };
+      });
+    }
+  }
+}
+async function setProjectAutoApproveFor(projPath,enabled){
+  if(!projPath)return;
+  try{
+    const res=await api('/remote/api/project-auto-approve',{method:'POST',body:JSON.stringify({project:projPath,enabled:!!enabled,reset_rules:false})});
+    if(state.status)state.status.auto_approve_projects=res?.auto_approve_projects||[];
+    renderProjectAutoApproveSettings();
+    showUpdateBanner('ok',t(enabled?'project_auto_approve_enabled_msg':'project_auto_approve_disabled_msg',{project:projectName(projPath)||projPath}),4000);
+    await refresh();
+  }catch(e){
+    renderProjectAutoApproveSettings();
+    showUpdateBanner('error',e.message,5000);
+  }
+}
+async function resetProjectApprovalsFor(projPath){
+  const target=projPath||state.project||state.status?.project||'';
+  const label=projectName(target)||target;
+  if(target&&!window.confirm(t('project_approvals_reset_confirm',{project:label})))return;
+  try{
+    const payload=target?{project:target,enabled:false,reset_rules:true}:{reset_all:true};
+    const res=await api('/remote/api/project-auto-approve',{method:'POST',body:JSON.stringify(payload)});
+    if(state.status)state.status.auto_approve_projects=res?.auto_approve_projects||[];
+    renderProjectAutoApproveSettings();
+    showUpdateBanner('ok',t('project_approvals_reset_done',{project:label||'All'}),4500);
+    await refresh();
+  }catch(e){
+    showUpdateBanner('error',e.message,5000);
+  }
 }
 
 
@@ -1789,7 +2245,29 @@ function renderDrawer(){
 }
 
 function renderTasks(){const host=$('#tasksView'),mission=!!state.status?.running&&state.status?.run_phase==='mission-read-only';let html=mission?`<div class="action-card"><h2>${t('mission')}</h2><p>${t('mission_running')}</p></div>`:'';if(!state.projects.length){host.innerHTML=html+`<div class="empty"><div class="empty-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8.8 2h8.4l-4 7h5.7L8 22l2.7-8H5.1z"/></svg></div><h1>LocalCode</h1><p>${t('no_projects')}</p></div>`;return}html+=`<div class="section-title">${t('projects')}</div>`;for(const p of state.projects){const isRunning=(state.runningProjects||[]).some(rp=>rp===p.path||rp===p.name||p.path.endsWith(rp)||(rp&&rp.split(/[\/\\]/).pop()===p.name));const pulseDot=isRunning?`<span class="project-pulse-dot" title="${esc(t('agent_working'))}"></span>`:'';html+=`<button class="row" data-project="${esc(p.path)}"><div class="row-icon">LC</div><div class="row-main"><div class="row-title">${esc(p.name)}${pulseDot}</div><div class="row-sub">${esc(p.path)}</div></div><div class="row-meta">${p.pinned?'Pinned':''}</div></button>`}html+='<div class="section-title">Today</div>';for(const th of state.threads.filter(x=>!x.archived).slice(0,40)){html+=`<button class="row" data-thread="${esc(th.id)}"><div class="row-icon">#</div><div class="row-main"><div class="row-title">${esc(th.title)}</div><div class="row-sub">${esc(projectName(th.project))}</div></div><div class="row-meta">${esc((th.model||'').split(':')[0])}</div></button>`}host.innerHTML=html;host.querySelectorAll('[data-thread]').forEach(b=>b.onclick=()=>selectThread(b.dataset.thread));host.querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>{const newProj=b.dataset.project;if(newProj&&newProj!==state.project){const name=projectName(newProj);if(!window.confirm(t('switch_project_confirm',{project:name})))return}saveActiveProject(newProj);showView('projects');render()})}
-function renderProjectTools(){const host=$('#projectsView');const selected=state.projects.find(p=>p.path===state.project);host.innerHTML=`<div class="action-card"><h2>${t('project_tools')}</h2><p>${t('project_help')}</p><div class="action-grid"><button class="primary" id="createProjectBtn">＋ ${t('create_project')}</button><button id="createFolderBtn">▣＋ ${t('create_folder')}</button><button class="danger" id="deleteProjectBtn">⌫ ${t('delete_project')}</button><button class="trash" id="trashBtn">♲ ${t('trash')}</button><button class="store" id="playStoreBtn">▶ ${t('play_store')}</button></div><div class="selected-project">${selected?esc(selected.name+' - '+selected.path):esc(t('nothing_selected'))}</div></div><div class="section-title">${t('projects')}</div>`+state.projects.map(p=>{const isRunning=(state.runningProjects||[]).some(rp=>rp===p.path||rp===p.name||p.path.endsWith(rp)||(rp&&rp.split(/[\/\\]/).pop()===p.name));const pulseDot=isRunning?`<span class="project-pulse-dot" title="${esc(t('agent_working'))}"></span>`:'';return`<button class="row" data-manage-project="${esc(p.path)}"><div class="row-icon">LC</div><div class="row-main"><div class="row-title">${esc(p.name)}${pulseDot}</div><div class="row-sub">${esc(p.path)}</div></div>${p.path===state.project?'<div class="row-meta">✓</div>':''}</button>`}).join('');$('#createProjectBtn').onclick=createProject;$('#createFolderBtn').onclick=createFolder;$('#deleteProjectBtn').onclick=deleteSelectedProject;$('#trashBtn').onclick=()=>showView('trash');$('#playStoreBtn').onclick=playStoreBuild;host.querySelectorAll('[data-manage-project]').forEach(b=>b.onclick=()=>{const newProj=b.dataset.manageProject;if(newProj&&newProj!==state.project){const name=projectName(newProj);if(!window.confirm(t('switch_project_confirm',{project:name})))return}saveActiveProject(newProj);render()})}
+function renderProjectTools(){
+  const host=$('#projectsView');
+  const selected=state.projects.find(p=>p.path===state.project);
+  const runners=Array.isArray(state.projectRunners)?state.projectRunners:[];
+  const runnersHtml=runners.length
+    ? `<div class="runner-grid">${runners.map((rn,idx)=>{
+        const lbl=lang==='de'?(rn.label_de||rn.label_en||rn.id):(rn.label_en||rn.label_de||rn.id);
+        const cls=rn.kind==='preview'?'preview-kind':(rn.kind==='verify'?'verify-kind':'');
+        const icon=rn.kind==='preview'?'▶':(rn.kind==='verify'?'🧪':'⚙');
+        return `<button type="button" class="runner-btn ${cls}" data-runner-idx="${idx}"><span>${icon} ${esc(lbl)}</span>${rn.description?`<span class="runner-btn-sub">${esc(rn.description)}</span>`:''}</button>`;
+      }).join('')}</div>`
+    : `<div class="muted" style="font-size:12.5px">${esc(t('runners_empty'))}</div>`;
+  host.innerHTML=`<div class="action-card"><h2>${t('project_tools')}</h2><p>${t('project_help')}</p><div class="action-grid"><button class="primary" id="createProjectBtn">＋ ${t('create_project')}</button><button id="createFolderBtn">▣＋ ${t('create_folder')}</button><button class="danger" id="deleteProjectBtn">⌫ ${t('delete_project')}</button><button class="trash" id="trashBtn">♲ ${t('trash')}</button></div><div class="selected-project">${selected?esc(selected.name+' - '+selected.path):esc(t('nothing_selected'))}</div><div class="runner-section"><div class="runner-section-title">${esc(t('runners_title'))}</div>${runnersHtml}</div></div><div class="section-title">${t('projects')}</div>`+state.projects.map(p=>{const isRunning=(state.runningProjects||[]).some(rp=>rp===p.path||rp===p.name||p.path.endsWith(rp)||(rp&&rp.split(/[\/\\]/).pop()===p.name));const pulseDot=isRunning?`<span class="project-pulse-dot" title="${esc(t('agent_working'))}"></span>`:'';return`<button class="row" data-manage-project="${esc(p.path)}"><div class="row-icon">LC</div><div class="row-main"><div class="row-title">${esc(p.name)}${pulseDot}</div><div class="row-sub">${esc(p.path)}</div></div>${p.path===state.project?'<div class="row-meta">✓</div>':''}</button>`}).join('');
+  $('#createProjectBtn').onclick=createProject;
+  $('#createFolderBtn').onclick=createFolder;
+  $('#deleteProjectBtn').onclick=deleteSelectedProject;
+  $('#trashBtn').onclick=()=>showView('trash');
+  host.querySelectorAll('[data-runner-idx]').forEach(b=>b.onclick=()=>{
+    const rn=runners[Number(b.dataset.runnerIdx)];
+    if(rn)runProjectRunner(rn);
+  });
+  host.querySelectorAll('[data-manage-project]').forEach(b=>b.onclick=()=>{const newProj=b.dataset.manageProject;if(newProj&&newProj!==state.project){const name=projectName(newProj);if(!window.confirm(t('switch_project_confirm',{project:name})))return}saveActiveProject(newProj);render()});
+}
 function projectName(path){return state.projects.find(p=>p.path===path)?.name||String(path||'').split(/[\/]/).pop()||''}
 async function selectThread(id){await api('/remote/api/select-chat',{method:'POST',body:JSON.stringify({id})});state.currentThread=id;await refresh();showView('review')}
 async function ensurePreferredEngine(){if(state.engineSynced||!state.status||state.status.running||!state.preferredEngine||state.status.editing_engine===state.preferredEngine)return;state.engineSynced=true;try{const r=await api('/remote/api/editing-engine',{method:'POST',body:JSON.stringify({engine:state.preferredEngine})});state.status.editing_engine=r.engine}catch(e){state.engineSynced=false;console.warn(e)}}
@@ -1797,8 +2275,332 @@ async function selectEditingEngine(engine){if(state.status?.running)return;state
 async function createProject(){if(state.status?.running)return;const name=window.prompt(t('project_name'),'');if(!name||!name.trim())return;try{const r=await api('/remote/api/project-action',{method:'POST',body:JSON.stringify({path:state.projectsRoot,action:'create_project',value:name.trim()})});state.project=r.project?.path||'';await refresh();showView('projects')}catch(e){window.alert(e.message)}}
 async function createFolder(){if(state.status?.running)return;const name=window.prompt(t('folder_name'),'');if(!name||!name.trim())return;try{await api('/remote/api/project-action',{method:'POST',body:JSON.stringify({path:state.projectsRoot,action:'create_folder',value:name.trim()})});await refresh();showView('projects')}catch(e){window.alert(e.message)}}
 async function deleteSelectedProject(){if(state.status?.running)return;const path=state.project||$('#projectSelect').value;if(!path){window.alert(t('nothing_selected'));return}try{const preview=await api('/remote/api/project-delete-preview?path='+encodeURIComponent(path));if(preview.empty){if(!window.confirm(t('delete_empty')))return;await api('/remote/api/project-action',{method:'POST',body:JSON.stringify({path,action:'delete_empty',value:''})})}else{const message=t('delete_full',{files:preview.files,dirs:preview.directories,bytes:preview.bytes})+' '+(preview.confirmation||'');const typed=window.prompt(message,'');if(typed===null)return;if(typed.trim()!==String(preview.confirmation)){window.alert(t('delete_mismatch'));return}await api('/remote/api/project-action',{method:'POST',body:JSON.stringify({path,action:'delete_recursive',value:typed.trim()})});window.alert(t('quarantine_done'))}state.project='';state.currentThread='';await refresh();showView('projects')}catch(e){window.alert(e.message)}}
-function playStoreTask(){if(lang==='de')return `Erstelle für das ausgewählte Android-Projekt einen vollständigen lokalen Play-Store-Release-Build. Prüfe zuerst Projektstruktur, Gradle/SDK, applicationId/package, versionCode/versionName, Manifest, min/target SDK und die vorhandene Signing-Konfiguration. Verändere oder ersetze niemals Keystore, Upload-Key oder Zertifikat und gib niemals Passwörter, Tokens oder andere Secrets aus. Führe vorhandene Tests und Lint-Prüfungen aus. Erzeuge anschließend, sofern vom Projekt unterstützt, bundleRelease (.aab) und assembleRelease (.apk), verifiziere die Artefakte und nenne die exakten Pfade, Größen und SHA-256. Nutze vorhandene Gradle-Wrapper und keine globale Installation, wenn sie nicht ausdrücklich nötig und genehmigt ist. Wenn Signing, SDK, Gradle oder Store-Metadaten fehlen, behebe nur sichere lokale Konfiguration; geheime, destruktive, externe oder publizierende Schritte brauchen eine eigene Freigabe. Niemals automatisch zum Play Store hochladen, einen Release-Track verändern oder veröffentlichen.`;return `Create a complete local Play Store release build for the selected Android project. First inspect the project structure, Gradle/SDK, applicationId/package, versionCode/versionName, manifest, min/target SDK and existing signing configuration. Never create, replace or rotate a keystore, upload key or certificate, and never expose passwords, tokens or other secrets. Run existing tests and lint checks. Then, where supported, build bundleRelease (.aab) and assembleRelease (.apk), verify the artifacts and report exact paths, sizes and SHA-256 hashes. Use the project's Gradle wrapper and avoid global installs unless explicitly necessary and approved. If signing, SDK, Gradle or store metadata is missing, change only safe local configuration; secret, destructive, external or publishing steps require a separate approval. Never upload to Google Play, alter a release track or publish automatically.`}
-async function playStoreBuild(){if(state.status?.running)return;const path=state.project||$('#projectSelect').value;if(!path){window.alert(t('nothing_selected'));return}if(!window.confirm(t('store_confirm')))return;try{const r=await api('/remote/api/new-chat',{method:'POST',body:JSON.stringify({project:path})});const thread=r.thread?.id||'';state.currentThread=thread;state.project=path;await api('/remote/api/chat',{method:'POST',body:JSON.stringify({message:playStoreTask(),project:path,thread_id:thread,model:state.status?.model||'',attachments:[]})});await refresh();showView('review')}catch(e){window.alert(e.message)}}
+
+async function loadProjectRunners(force=false){
+  const proj=state.project||state.status?.project||'';
+  if(!proj||!state.token)return;
+  if(!force&&state.projectRunnersFor===proj)return;
+  try{
+    const res=await api('/remote/api/project-runners?project='+encodeURIComponent(proj));
+    state.projectRunners=Array.isArray(res?.runners)?res.runners:[];
+    state.projectRunnersFor=proj;
+    renderProjectTools();
+    if(state.view==='preview')renderPreview();
+  }catch(e){console.warn('loadProjectRunners:',e)}
+}
+
+async function runProjectRunner(rn){
+  if(!rn)return;
+  haptic(15);
+  if(rn.kind==='preview'){
+    state.previewEntry=rn.entry||'index.html';
+    showView('preview');
+    await openLivePreview(state.previewEntry);
+    return;
+  }
+  if(rn.kind==='verify'){
+    state.previewEntry=rn.entry||'index.html';
+    showView('preview');
+    await runVerifyRuntime(state.previewEntry);
+    return;
+  }
+  if(rn.kind==='command'&&rn.command){
+    showView('terminal');
+    await runPtyAction('start',rn.command);
+  }
+}
+
+async function openLivePreview(entry){
+  const proj=state.project||state.status?.project||'';
+  if(!proj){window.alert(t('nothing_selected'));return}
+  const targetEntry=entry||state.previewEntry||'index.html';
+  try{
+    state.previewErrors=[];
+    const res=await api('/remote/api/preview-ticket',{method:'POST',body:JSON.stringify({project:proj,entry:targetEntry})});
+    state.previewEntry=res.entry||targetEntry;
+    state.previewUrl=(res.url||'')+'?ts='+Date.now();
+    renderPreview(true);
+  }catch(e){window.alert(e.message)}
+}
+
+async function runVerifyRuntime(entry){
+  const proj=state.project||state.status?.project||'';
+  if(!proj){window.alert(t('nothing_selected'));return}
+  state.verifyLoading=true;
+  renderPreview();
+  try{
+    const res=await api('/remote/api/verify-runtime',{method:'POST',body:JSON.stringify({project:proj,entry:entry||state.previewEntry||''})});
+    state.verifyReport=res||null;
+  }catch(e){
+    state.verifyReport={ok:false,summary:e.message||'Verification failed',static_issues:[e.message]};
+  }finally{
+    state.verifyLoading=false;
+    renderPreview();
+  }
+}
+
+async function sendPreviewErrorsToAgent(){
+  const errs=[];
+  for(const e of (state.previewErrors||[]))errs.push(e);
+  if(state.verifyReport&&!state.verifyReport.ok){
+    for(const s of (state.verifyReport.code_defects||[]))errs.push('Static: '+s);
+    for(const p of (state.verifyReport.page_errors||[]))errs.push('PageError: '+p);
+    for(const c of (state.verifyReport.console_errors||[]))errs.push('ConsoleError: '+c);
+    for(const n of (state.verifyReport.network_errors||[]))errs.push('NetworkError: '+n);
+  }
+  if(!errs.length)return;
+  const msg=t('fix_errors_prompt')+errs.slice(0,12).map(x=>'- '+x).join('\n');
+  $('#prompt').value=msg;
+  showView('review');
+  await send();
+}
+
+function renderPreview(forceFrameReload=false){
+  const host=$('#previewView');
+  if(!host)return;
+  const webRunner=(state.projectRunners||[]).find(r=>r.kind==='preview');
+  const existingFrame=host.querySelector('#previewFrame');
+  if(!forceFrameReload&&existingFrame&&state.previewUrl&&existingFrame.dataset.src===state.previewUrl&&!state.verifyLoading){
+    // Only refresh lightweight sub-blocks without destroying active iframe state
+    const errHost=host.querySelector('#previewErrSlot');
+    if(errHost)errHost.innerHTML=renderPreviewErrorsHTML();
+    const fixBtn=host.querySelector('#fixPreviewErrorsBtn');
+    if(fixBtn)fixBtn.onclick=sendPreviewErrorsToAgent;
+    const verHost=host.querySelector('#previewVerifySlot');
+    if(verHost)verHost.innerHTML=renderVerifyReportHTML();
+    return;
+  }
+  const hasWeb=!!webRunner||!!state.previewUrl;
+  const fsCls=state.previewFullscreen?' fullscreen':'';
+  const fsExitBtn=state.previewFullscreen?`<button id="exitFsBtn" class="preview-fs-exit" type="button">✕ ${esc(t('exit_fullscreen'))}</button>`:'';
+  host.innerHTML=`
+    <div class="ws-card">
+      <div class="preview-toolbar">
+        <button id="previewOpenBtn" class="ws-btn primary" type="button">▶ ${esc(state.previewUrl?t('reload_preview'):t('open_preview'))}</button>
+        <button id="previewVerifyBtn" class="ws-btn accent" type="button" ${state.verifyLoading?'disabled':''}>🧪 ${esc(state.verifyLoading?t('verifying_runtime'):t('verify_runtime'))}</button>
+        ${state.previewUrl?`<button id="previewFsBtn" class="ws-btn" type="button">⛶ ${esc(t('fullscreen'))}</button>`:''}
+      </div>
+      ${state.previewUrl
+        ? `<div class="preview-frame-wrap${fsCls}">${fsExitBtn}<iframe id="previewFrame" class="preview-frame" data-src="${esc(state.previewUrl)}" src="${esc(state.previewUrl)}" allow="fullscreen; gamepad; autoplay"></iframe></div>`
+        : `<div class="muted" style="font-size:13px;padding:12px 2px">${esc(hasWeb?t('open_preview'):t('preview_no_web'))}</div>`}
+      <div id="previewErrSlot">${renderPreviewErrorsHTML()}</div>
+      <div id="previewVerifySlot">${renderVerifyReportHTML()}</div>
+    </div>
+  `;
+  const openBtn=host.querySelector('#previewOpenBtn');
+  if(openBtn)openBtn.onclick=()=>openLivePreview(webRunner?.entry||state.previewEntry||'index.html');
+  const verBtn=host.querySelector('#previewVerifyBtn');
+  if(verBtn)verBtn.onclick=()=>runVerifyRuntime(webRunner?.entry||state.previewEntry||'');
+  const fsBtn=host.querySelector('#previewFsBtn');
+  if(fsBtn)fsBtn.onclick=()=>{state.previewFullscreen=!state.previewFullscreen;renderPreview(true)};
+  const exitBtn=host.querySelector('#exitFsBtn');
+  if(exitBtn)exitBtn.onclick=()=>{state.previewFullscreen=false;renderPreview(true)};
+  const fixBtn=host.querySelector('#fixPreviewErrorsBtn');
+  if(fixBtn)fixBtn.onclick=sendPreviewErrorsToAgent;
+}
+
+function renderPreviewErrorsHTML(){
+  const errs=state.previewErrors||[];
+  const hasVerifyFail=state.verifyReport&&!state.verifyReport.ok;
+  if(!errs.length&&!hasVerifyFail)return '';
+  const list=errs.slice(-10).map(e=>`<li>${esc(e)}</li>`).join('');
+  return `<div class="preview-error-box"><div><strong>⚠ ${esc(t('preview_errors_title'))}</strong></div>${list?`<ul class="preview-error-list">${list}</ul>`:''}<button id="fixPreviewErrorsBtn" class="ws-btn danger" type="button" style="margin-top:6px">🔧 ${esc(t('fix_errors_btn'))}</button></div>`;
+}
+
+function renderVerifyReportHTML(){
+  if(state.verifyLoading)return `<div class="verify-card"><div class="muted">${esc(t('verifying_runtime'))}</div></div>`;
+  const r=state.verifyReport;
+  if(!r)return '';
+  const isWeb=r.project_type==='web'||!!r.http_status||!!r.screenshot_data_url;
+  const badges=[
+    `<span class="verify-badge ${r.ok?'ok':'fail'}">${r.ok?'✓ PASSED':'✕ FAILED'}</span>`,
+    `<span class="verify-badge ${!(r.code_defects?.length)?'ok':'fail'}">Static: ${(r.code_defects||[]).length}</span>`
+  ];
+  if(r.tests_ran)badges.push(`<span class="verify-badge ${r.tests_passed?'ok':'fail'}">Tests: ${r.tests_passed?'OK':'FAIL'}</span>`);
+  if(isWeb){
+    badges.push(`<span class="verify-badge ${r.http_status===200?'ok':'fail'}">HTTP ${r.http_status||0}</span>`);
+    badges.push(`<span class="verify-badge ${!(r.page_errors?.length)&&!(r.console_errors?.length)?'ok':'fail'}">Errors: ${(r.page_errors?.length||0)+(r.console_errors?.length||0)}</span>`);
+    badges.push(`<span class="verify-badge ${r.rendered_non_blank?'ok':'fail'}">Render: ${r.rendered_non_blank?'OK':'Blank'}</span>`);
+    badges.push(`<span class="verify-badge ${r.interactive_changed?'ok':'fail'}">Interactive: ${r.interactive_changed?'OK':'Static'}</span>`);
+    badges.push(`<span class="verify-badge ${r.mobile_overflow_ok?'ok':'fail'}">Mobile: ${r.mobile_overflow_ok?'OK':'Overflow'}</span>`);
+  }
+  const issues=[...(r.code_defects||[]),...(r.page_errors||[]),...(r.console_errors||[]),...(r.network_errors||[])];
+  const issueHtml=issues.length?`<ul class="preview-error-list">${issues.slice(0,10).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'';
+  const shotHtml=r.screenshot_data_url?`<img class="verify-shot" src="${esc(r.screenshot_data_url)}" alt="Verified Runtime Screenshot">`:'';
+  return `<div class="verify-card"><div style="font-weight:700;font-size:13.5px">${esc(r.summary||'Verification Report')}</div><div class="verify-badges">${badges.join('')}</div>${issueHtml}${shotHtml}</div>`;
+}
+
+async function loadWorkspaceFilesAndGit(force=false){
+  const proj=state.project||state.status?.project||'';
+  if(!proj||!state.token)return;
+  if(!force&&state.workspaceFilesFor===proj&&state.gitSummary)return;
+  try{
+    const [fl,gs]=await Promise.all([
+      api('/remote/api/files?project='+encodeURIComponent(proj)),
+      api('/remote/api/git-summary?project='+encodeURIComponent(proj))
+    ]);
+    state.workspaceFiles=Array.isArray(fl?.files)?fl.files:[];
+    state.workspaceFilesFor=proj;
+    state.gitSummary=gs||null;
+    renderWorkspaceFiles();
+  }catch(e){console.warn('loadWorkspaceFilesAndGit:',e)}
+}
+
+async function openWorkspaceFile(relPath){
+  const proj=state.project||state.status?.project||'';
+  if(!proj||!relPath)return;
+  try{
+    const res=await api('/remote/api/file-content?project='+encodeURIComponent(proj)+'&path='+encodeURIComponent(relPath));
+    state.activeFilePath=res.path||relPath;
+    state.activeFileContent=String(res.content??'');
+    renderWorkspaceFiles();
+  }catch(e){window.alert(e.message)}
+}
+
+async function saveWorkspaceFile(){
+  const proj=state.project||state.status?.project||'';
+  const ed=$('#workspaceFileEditor');
+  if(!proj||!state.activeFilePath||!ed)return;
+  state.fileSaving=true;
+  renderWorkspaceFiles();
+  try{
+    state.activeFileContent=ed.value;
+    await api('/remote/api/file-save',{method:'POST',body:JSON.stringify({project:proj,path:state.activeFilePath,content:state.activeFileContent})});
+    showUpdateBanner('ok',t('file_saved'),2500);
+    await loadWorkspaceFilesAndGit(true);
+  }catch(e){window.alert(e.message)}finally{state.fileSaving=false;renderWorkspaceFiles()}
+}
+
+async function runGitAction(action,extra={}){
+  const proj=state.project||state.status?.project||'';
+  if(!proj)return;
+  try{
+    await api('/remote/api/git-action',{method:'POST',body:JSON.stringify({project:proj,action,...extra})});
+    await loadWorkspaceFilesAndGit(true);
+  }catch(e){window.alert(e.message)}
+}
+
+function renderWorkspaceFiles(){
+  const host=$('#filesView');
+  if(!host)return;
+  // Don't clobber textarea while user is actively typing in it
+  if(document.activeElement&&document.activeElement.id==='workspaceFileEditor')return;
+  const files=(state.workspaceFiles||[]).filter(f=>!f.is_dir);
+  const filesHtml=files.length
+    ? files.map(f=>`<button type="button" class="file-row${f.path===state.activeFilePath?' active':''}" data-open-file="${esc(f.path)}"><span class="file-row-path">${esc(f.path)}</span><span class="file-row-meta">${f.size} B</span></button>`).join('')
+    : `<div class="muted" style="font-size:13px">—</div>`;
+  const editorHtml=state.activeFilePath
+    ? `<div style="margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><code class="inline-code">${esc(state.activeFilePath)}</code><button id="saveWsFileBtn" class="ws-btn primary" type="button" ${state.fileSaving||state.status?.running?'disabled':''}>💾 ${esc(t('file_save'))}</button></div><textarea id="workspaceFileEditor" class="file-editor-box" spellcheck="false">${esc(state.activeFileContent)}</textarea></div>`
+    : '';
+  const gs=state.gitSummary;
+  const gitHtml=gs
+    ? (!gs.is_repo
+        ? `<div class="ws-card"><h3>${esc(t('git_title'))}</h3><button id="gitInitBtn" class="ws-btn accent" type="button">🌿 ${esc(t('git_init'))}</button></div>`
+        : `<div class="ws-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><h3 style="margin:0">${esc(t('git_title'))} · <code class="inline-code">${esc(gs.branch||'HEAD')}</code></h3><button id="gitCommitBtn" class="ws-btn primary" type="button">✓ ${esc(t('git_commit'))}</button></div>${gs.status?`<pre class="code" style="margin:6px 0">${esc(gs.status)}</pre>`:`<div class="muted" style="font-size:12.5px">${esc(t('git_clean'))}</div>`}${gs.diff?formatDiff(gs.diff,{maxLines:120}):''}</div>`)
+    : '';
+  host.innerHTML=`
+    <div class="ws-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0">${esc(t('files_title'))} (${files.length})</h3>
+        <button id="refreshWsFilesBtn" class="ws-btn" type="button">↻</button>
+      </div>
+      <div class="file-browser-list">${filesHtml}</div>
+      ${editorHtml}
+    </div>
+    ${gitHtml}
+  `;
+  const refBtn=host.querySelector('#refreshWsFilesBtn');
+  if(refBtn)refBtn.onclick=()=>loadWorkspaceFilesAndGit(true);
+  host.querySelectorAll('[data-open-file]').forEach(b=>b.onclick=()=>openWorkspaceFile(b.dataset.openFile));
+  const saveBtn=host.querySelector('#saveWsFileBtn');
+  if(saveBtn)saveBtn.onclick=saveWorkspaceFile;
+  const gitInitBtn=host.querySelector('#gitInitBtn');
+  if(gitInitBtn)gitInitBtn.onclick=()=>runGitAction('init');
+  const gitCommitBtn=host.querySelector('#gitCommitBtn');
+  if(gitCommitBtn)gitCommitBtn.onclick=()=>{
+    const msg=window.prompt(t('git_commit_prompt'),'Update workspace');
+    if(msg&&msg.trim())runGitAction('commit',{message:msg.trim()});
+  };
+}
+
+async function runPtyAction(action,cmdOrText=''){
+  const proj=state.project||state.status?.project||'';
+  if(!proj){window.alert(t('nothing_selected'));return}
+  state.ptyBusy=true;
+  renderTerminal();
+  try{
+    const payload={project:proj,action};
+    if(action==='start'){payload.command=cmdOrText||'powershell';}
+    if(action==='send'){payload.target=state.ptySessionId;payload.text=cmdOrText;}
+    if(action==='read'||action==='kill'){payload.target=state.ptySessionId;}
+    const res=await api('/remote/api/pty',{method:'POST',body:JSON.stringify(payload)});
+    const out=String(res?.output||'');
+    const idMatch=out.match(/pty[-_][A-Za-z0-9_-]+/);
+    if(action==='start'&&idMatch)state.ptySessionId=idMatch[0];
+    if(action==='kill')state.ptySessionId='';
+    state.ptyOutput=out;
+    if(action==='start'&&state.ptySessionId){
+      setTimeout(()=>{if(state.view==='terminal'&&state.ptySessionId)runPtyAction('read')},700);
+    }
+  }catch(e){
+    state.ptyOutput='Error: '+e.message;
+  }finally{
+    state.ptyBusy=false;
+    renderTerminal();
+  }
+}
+
+function renderTerminal(){
+  const host=$('#terminalView');
+  if(!host)return;
+  if(document.activeElement&&document.activeElement.id==='terminalCmdInput')return;
+  host.innerHTML=`
+    <div class="ws-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0">${esc(t('terminal_title'))}</h3>
+        <span class="muted" style="font-size:11.5px">${esc(state.ptySessionId||'idle')}</span>
+      </div>
+      <div class="preview-toolbar">
+        <button id="ptyStartBtn" class="ws-btn primary" type="button" ${state.ptyBusy?'disabled':''}>▶ ${esc(t('terminal_start'))}</button>
+        <button id="ptyReadBtn" class="ws-btn" type="button" ${!state.ptySessionId||state.ptyBusy?'disabled':''}>↻ ${esc(t('terminal_refresh'))}</button>
+        <button id="ptyKillBtn" class="ws-btn danger" type="button" ${!state.ptySessionId||state.ptyBusy?'disabled':''}>■ ${esc(t('terminal_kill'))}</button>
+      </div>
+      <div class="terminal-output">${esc(state.ptyOutput||'$ Ready')}</div>
+      <div class="terminal-input-row">
+        <input id="terminalCmdInput" class="terminal-input" type="text" placeholder="${esc(t('terminal_placeholder'))}">
+        <button id="ptySendBtn" class="ws-btn accent" type="button" ${state.ptyBusy?'disabled':''}>${esc(t('terminal_send'))}</button>
+      </div>
+    </div>
+  `;
+  const startBtn=host.querySelector('#ptyStartBtn');
+  if(startBtn)startBtn.onclick=()=>runPtyAction('start','');
+  const readBtn=host.querySelector('#ptyReadBtn');
+  if(readBtn)readBtn.onclick=()=>runPtyAction('read');
+  const killBtn=host.querySelector('#ptyKillBtn');
+  if(killBtn)killBtn.onclick=()=>runPtyAction('kill');
+  const sendCmd=()=>{
+    const inp=host.querySelector('#terminalCmdInput');
+    const txt=(inp?.value||'').trim();
+    if(!txt)return;
+    inp.value='';
+    if(!state.ptySessionId){runPtyAction('start',txt)}else{runPtyAction('send',txt+'\n')}
+  };
+  const sendBtn=host.querySelector('#ptySendBtn');
+  if(sendBtn)sendBtn.onclick=sendCmd;
+  const inp=host.querySelector('#terminalCmdInput');
+  if(inp)inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendCmd()}};
+}
+
+async function loadWorkspacePlan(){
+  const proj=state.project||state.status?.project||'';
+  if(!proj||!state.token)return;
+  try{
+    const res=await api('/remote/api/plan?project='+encodeURIComponent(proj));
+    state.workspacePlan=res?.plan||null;
+    state.lastEventsSig='';
+    renderEvents();
+  }catch(e){}
+}
 function renderTrash(){const host=$('#trashView');if(!state.quarantine.length){host.innerHTML=`<div class="empty"><div class="empty-logo">♲</div><h1>${t('trash')}</h1><p>${t('trash_empty')}</p></div>`;return}host.innerHTML=`<div class="section-title">${t('trash')}</div>`+state.quarantine.map(entry=>`<div class="trash-card"><div class="row-title">${esc(entry.name)}</div><div class="row-sub">${esc(t('trash_meta',{files:entry.files,dirs:entry.directories,bytes:entry.bytes}))}</div><div class="trash-actions"><button data-restore="${esc(entry.id)}">${t('restore')}</button><button class="purge" data-purge="${esc(entry.id)}" data-name="${esc(entry.name)}">${t('purge')}</button></div></div>`).join('');host.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restoreTrashProject(b.dataset.restore));host.querySelectorAll('[data-purge]').forEach(b=>b.onclick=()=>purgeTrashProject(b.dataset.purge,b.dataset.name))}
 async function restoreTrashProject(id){if(state.status?.running)return;try{await api('/remote/api/project-quarantine-action',{method:'POST',body:JSON.stringify({action:'restore',id})});await refresh();window.alert(t('restore_done'));showView('trash')}catch(e){window.alert(e.message)}}
 async function purgeTrashProject(id,name){if(state.status?.running)return;const expected='PURGE '+name;const typed=window.prompt(t('purge_prompt',{project:name})+' '+expected,'');if(typed===null)return;if(typed!==expected){window.alert(t('delete_mismatch'));return}try{await api('/remote/api/project-quarantine-action',{method:'POST',body:JSON.stringify({action:'purge',id,confirmation:typed})});await refresh();window.alert(t('purge_done'));showView('trash')}catch(e){window.alert(e.message)}}
@@ -1812,22 +2614,89 @@ function getDiffCounts(raw){
   }
   return {add,del};
 }
+function getFileLangBadge(filePath){
+  const lower=String(filePath||'').toLowerCase();
+  const ext=(lower.match(/\.([a-z0-9]+)$/)||[])[1]||'';
+  if(ext==='go')return {label:'GO',cls:'lang-go'};
+  if(ext==='md'||ext==='markdown'||ext==='mdx')return {label:'M↓',cls:'lang-md'};
+  if(ext==='js'||ext==='mjs'||ext==='cjs'||ext==='jsx')return {label:'JS',cls:'lang-js'};
+  if(ext==='ts'||ext==='tsx')return {label:'TS',cls:'lang-ts'};
+  if(ext==='py'||ext==='pyw')return {label:'PY',cls:'lang-py'};
+  if(ext==='rs')return {label:'RS',cls:'lang-rs'};
+  if(ext==='cs')return {label:'C#',cls:'lang-cs'};
+  if(ext==='java'||ext==='kt'||ext==='kts')return {label:ext==='java'?'JV':'KT',cls:'lang-java'};
+  if(ext==='html'||ext==='htm'||ext==='xml'||ext==='svelte'||ext==='vue')return {label:'<>',cls:'lang-html'};
+  if(ext==='css'||ext==='scss')return {label:'CS',cls:'lang-css'};
+  if(ext==='json'||ext==='toml'||ext==='yaml'||ext==='yml')return {label:'{}',cls:'lang-json'};
+  if(ext==='sql')return {label:'SQ',cls:'lang-sql'};
+  if(ext==='ps1'||ext==='sh'||ext==='bat'||ext==='cmd')return {label:'>_',cls:'lang-ps'};
+  return {label:(ext||'·').slice(0,2).toUpperCase(),cls:'lang-generic'};
+}
+function formatShortDirPath(filePath,maxLen=18){
+  const norm=String(filePath||'').replace(/\\/g,'/');
+  const idx=norm.lastIndexOf('/');
+  if(idx<=0)return '';
+  const dir=norm.slice(0,idx);
+  if(dir.length<=maxLen)return dir;
+  return '...'+dir.slice(dir.length-(maxLen-3));
+}
+function splitMultiFileDiffSections(raw){
+  const text=String(raw||'');
+  if(!text.trim())return [];
+  const lines=text.split(/\r?\n/);
+  const sections=[];
+  let curPath='',buf=[];
+  const flush=()=>{if(curPath&&buf.length){sections.push({path:curPath,raw:buf.join('\n')});}};
+  for(const l of lines){
+    const mPatch=l.match(/^\*\*\*\s+(?:Update|Add|Delete)\s+File:\s*(.+)$/);
+    const mGit=l.match(/^diff --git a\/.+ b\/(.+)$/);
+    const mPlus=(!curPath||buf.length>2)?l.match(/^\+\+\+\s+(?:b\/)?([^\t\r\n]+)$/):null;
+    if(mPatch){flush();curPath=mPatch[1].trim();buf=[l];continue;}
+    if(mGit){flush();curPath=mGit[1].trim();buf=[l];continue;}
+    if(mPlus&&mPlus[1].trim()!=='/dev/null'&&!buf.some(x=>x.startsWith('diff --git ')||x.startsWith('*** '))){flush();curPath=mPlus[1].trim();buf=[l];continue;}
+    if(curPath)buf.push(l);
+  }
+  flush();
+  return sections;
+}
 function getChangedFilesSummary(events){
   const fileMap=new Map();
+  const editActions=new Set(['replace_text','write_file','delete_file','apply_patch','aider_edit','engine_edit','edit','patch_file','lsp_rename','lsp_code_action','lsp_format','refactor_apply','cross_lang_rename']);
+  const record=(filePath,rawBody,act)=>{
+    const cleanPath=String(filePath||'').trim();
+    if(!cleanPath)return;
+    const fileName=cleanPath.split(/[\/\\]/).pop()||cleanPath;
+    let {add,del}=getDiffCounts(rawBody);
+    const hasDiffMarkers=/^(--- |\+\+\+ |@@ |\*\*\* )/m.test(rawBody);
+    if(add===0&&del===0&&!hasDiffMarkers&&rawBody){
+      const contentLines=rawBody.split(/\r?\n/).filter(x=>x.trim()!=='').length;
+      if(act==='write_file')add=contentLines;
+      else if(act==='delete_file')del=contentLines;
+    }
+    if(!fileMap.has(cleanPath)){
+      fileMap.set(cleanPath,{path:cleanPath,name:fileName,dir:formatShortDirPath(cleanPath,18),badge:getFileLangBadge(cleanPath),add:0,del:0,latestRaw:''});
+    }
+    const entry=fileMap.get(cleanPath);
+    entry.add+=add;
+    entry.del+=del;
+    if(rawBody&&rawBody.length>=(entry.latestRaw?1:0)){
+      entry.latestRaw=rawBody;
+    }
+  };
   for(const ev of events){
     const act=(ev.action||'').toLowerCase();
-    const isEdit=['replace_text','write_file','delete_file','aider_edit','engine_edit','edit','patch_file'].includes(act)||(ev.type==='tool_result'&&(ev.preview||ev.detail)&&(ev.path||ev.action));
-    if(isEdit&&(ev.path||ev.file)){
-      const filePath=ev.path||ev.file;
-      const fileName=filePath.split(/[\/\\]/).pop()||filePath;
-      const raw=(ev.preview||'')+'\n'+(ev.detail||'');
-      const {add,del}=getDiffCounts(raw);
-      if(!fileMap.has(filePath)){
-        fileMap.set(filePath,{path:filePath,name:fileName,add:0,del:0});
-      }
-      const entry=fileMap.get(filePath);
-      entry.add+=add;
-      entry.del+=del;
+    const isEdit=editActions.has(act)||(ev.type==='tool_result'&&(ev.preview||ev.detail)&&(ev.path||ev.file));
+    if(!isEdit)continue;
+    const preview=String(ev.preview||'').trim();
+    const detail=String(ev.detail||'').trim();
+    const bestBody=preview||detail;
+    const multi=splitMultiFileDiffSections(bestBody);
+    if(multi.length>1){
+      for(const sec of multi)record(sec.path,sec.raw,act);
+    }else if(ev.path||ev.file){
+      record(ev.path||ev.file,bestBody,act);
+    }else if(multi.length===1){
+      record(multi[0].path,multi[0].raw,act);
     }
   }
   return Array.from(fileMap.values());
@@ -1835,10 +2704,77 @@ function getChangedFilesSummary(events){
 function renderFilesWithChanges(events){
   const changed=getChangedFilesSummary(events);
   if(!changed.length)return '';
-  return `<div class="files-changed-card"><div class="files-changed-header"><span>📄</span><span>${esc(t('files_with_changes',{count:changed.length}))}</span></div><div class="files-changed-list">${changed.map(f=>`<div class="changed-file-item">${f.add>0?`<span class="diff-badge add">+${f.add}</span>`:''}${f.del>0?`<span class="diff-badge del">-${f.del}</span>`:''}${f.add===0&&f.del===0?`<span class="diff-badge add">±0</span>`:''}<span class="changed-file-name">${esc(f.name)}</span><span class="changed-file-path">${esc(f.path)}</span></div>`).join('')}</div></div>`;
+  state.openSummaryFiles=state.openSummaryFiles||{};
+  if(state.summaryCardOpen===undefined)state.summaryCardOpen=true;
+  const totalAdd=changed.reduce((s,f)=>s+f.add,0);
+  const totalDel=changed.reduce((s,f)=>s+f.del,0);
+  const allOpen=changed.every(f=>!!state.openSummaryFiles[f.path]);
+  const reviewLabel=allOpen?t('collapse_all'):t('review_changes');
+  const rowsHtml=changed.map(f=>{
+    const isOpen=!!state.openSummaryFiles[f.path];
+    const raw=String(f.latestRaw||'').trim();
+    const bodyHtml=!raw?`<div style="font-size:11.5px;color:#8b95a5">${esc(t('no_diff_preview'))}</div>`:formatDiff(raw);
+    return `<details class="changed-file-accordion" data-summary-file="${esc(f.path)}" ${isOpen?'open':''}><summary class="changed-file-item" title="${esc(f.path)}"><span class="file-lang-badge ${esc(f.badge.cls)}">${esc(f.badge.label)}</span><span class="changed-file-name">${esc(f.name)}</span>${f.dir?`<span class="changed-file-path">${esc(f.dir)}</span>`:'<span class="changed-file-path"></span>'}<span class="changed-file-stats"><span class="stat-add">+${f.add}</span><span class="stat-del">-${f.del}</span></span></summary><div class="changed-file-body">${bodyHtml}</div></details>`;
+  }).join('');
+  return `<details class="files-changed-card" data-summary-card="1" ${state.summaryCardOpen?'open':''}><summary class="files-changed-header"><span class="files-changed-header-left"><span>${esc(t('files_with_changes',{count:changed.length}))}</span><span class="files-changed-totals"><span class="stat-add">+${totalAdd}</span><span class="stat-del">-${totalDel}</span></span><span class="files-changed-caret" aria-hidden="true">⌄</span></span><button type="button" class="files-changed-review-btn" data-summary-review="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg><span>${esc(reviewLabel)}</span></button></summary><div class="files-changed-list">${rowsHtml}</div></details>`;
+}
+function renderMobileLiveProgress(prog){
+  if(!prog||!Array.isArray(prog.steps)||!prog.steps.length)return '';
+  const iconFor=st=>st==='done'?'✓':(st==='in_progress'?'⠿':(st==='failed'?'✕':(st==='skipped'?'–':'○')));
+  const clsFor=st=>st==='done'?'is-done':(st==='in_progress'?'is-active':(st==='failed'?'is-failed':''));
+  const rows=prog.steps.map(s=>`<div class="ag-step-row ${clsFor(s.status)}"><span class="ag-step-icon">${iconFor(s.status)}</span><span>${esc(s.title||'')}</span></div>`).join('');
+  const actHtml=prog.last_activity?`<div class="ag-activity-row"><span>${esc(prog.last_activity)}</span><span>›</span></div>`:'';
+  const focusHtml=prog.focus?`<div class="ag-focus-line">${esc(prog.focus)}</div>`:'';
+  return `<div id="mobileLiveProgressChecklist" class="ag-progress-wrap"><div class="ag-checklist-card">${rows}</div>${actHtml}${focusHtml}</div>`;
+}
+function computeEventsSignature(visible,running){
+  const last=visible.length?visible[visible.length-1]:null;
+  const lastKey=last?`${last.type||''}|${last.action||''}|${last.path||''}|${String(last.message||'').length}|${String(last.detail||'').length}|${String(last.preview||'').length}`:'';
+  return `${state.currentThread||''}|${state.project||''}|${running?1:0}|${visible.length}|${lastKey}|${state.runProgress?.digest_sha256||''}|${(state.runningProjects||[]).join(',')}`;
 }
 function isTransientRunEvent(ev){return ['progress','action_running'].includes(ev.type)||ev.type==='status'}
-function renderEvents(){const host=$('#reviewView'),running=!!state.status?.running;const visible=state.events.filter(ev=>running||!isTransientRunEvent(ev));if(!visible.length){const currName=projectName(state.project)||(state.projects[0]?.name||'');const isRunning=(state.runningProjects||[]).some(rp=>rp===state.project||rp===currName||(state.project&&state.project.endsWith(rp))||(rp&&rp.split(/[\/\\]/).pop()===currName));const pulseDot=isRunning?`<span class="project-pulse-dot" title="${esc(t('agent_working'))}"></span>`:'';const projHtml=currName?`<div class="hero-project">${esc(currName)}${pulseDot}</div>`:'';host.innerHTML=`<div class="empty"><div class="empty-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8.8 2h8.4l-4 7h5.7L8 22l2.7-8H5.1z"/></svg></div><h1>LocalCode</h1>${projHtml}<p>${t('no_events')}</p></div>`;return}const eventsHtml=visible.map((ev,idx)=>eventHTML(ev,idx,visible,running)).join('');const summaryHtml=renderFilesWithChanges(visible);host.innerHTML=eventsHtml+summaryHtml;host.scrollTop=host.scrollHeight}
+function renderEvents(){
+  const host=$('#reviewView'),running=!!state.status?.running;
+  const visible=state.events.filter(ev=>running||!isTransientRunEvent(ev));
+  const sig=computeEventsSignature(visible,running);
+  if(sig===state.lastEventsSig&&host.childElementCount>0){return}
+  const threadChanged=state.lastThreadRendered!==(state.currentThread||'');
+  const nearBottom=threadChanged||(host.scrollHeight-host.scrollTop-host.clientHeight)<96;
+  const prevScrollTop=host.scrollTop;
+  state.lastEventsSig=sig;
+  state.lastThreadRendered=state.currentThread||'';
+  if(!visible.length){
+    const currName=projectName(state.project)||(state.projects[0]?.name||'');
+    const isRunning=(state.runningProjects||[]).some(rp=>rp===state.project||rp===currName||(state.project&&state.project.endsWith(rp))||(rp&&rp.split(/[\/\\]/).pop()===currName));
+    const pulseDot=isRunning?`<span class="project-pulse-dot" title="${esc(t('agent_working'))}"></span>`:'';
+    const projHtml=currName?`<div class="hero-project">${esc(currName)}${pulseDot}</div>`:'';
+    host.innerHTML=`<div class="empty"><div class="empty-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8.8 2h8.4l-4 7h5.7L8 22l2.7-8H5.1z"/></svg></div><h1>LocalCode</h1>${projHtml}<p>${t('no_events')}</p></div>`;
+    return;
+  }
+  const planSteps=Array.isArray(state.workspacePlan?.steps)?state.workspacePlan.steps:[];
+  const planHtml=planSteps.length
+    ? `<div class="plan-card"><div style="font-weight:700;font-size:13px;margin-bottom:6px">📋 ${esc(t('plan_title'))}</div>${planSteps.map(st=>{const ic=st.status==='done'?'✓':(st.status==='in_progress'?'⏳':(st.status==='failed'?'✕':'○'));return `<div class="plan-item"><span>${ic}</span><span>${esc(st.title||st.id||'')}</span></div>`;}).join('')}</div>`
+    : '';
+  const eventsHtml=visible.map((ev,idx)=>eventHTML(ev,idx,visible,running)).join('');
+  const progressHtml=renderMobileLiveProgress(state.runProgress);
+  const summaryHtml=renderFilesWithChanges(visible);
+  const followupHtml=!running
+    ? `<div class="followup-bar"><button type="button" class="followup-chip primary" data-followup="preview">${esc(t('followup_preview'))}</button><button type="button" class="followup-chip" data-followup="verify">${esc(t('followup_verify'))}</button><button type="button" class="followup-chip" data-followup="files">${esc(t('followup_files'))}</button><button type="button" class="followup-chip" data-followup="extend">${esc(t('followup_extend'))}</button></div>`
+    : '';
+  host.innerHTML=planHtml+eventsHtml+progressHtml+summaryHtml+followupHtml;
+  host.querySelectorAll('[data-followup]').forEach(btn=>btn.onclick=async()=>{
+    const act=btn.dataset.followup;
+    haptic(12);
+    if(act==='preview'){showView('preview');await openLivePreview()}
+    else if(act==='verify'){showView('preview');await runVerifyRuntime()}
+    else if(act==='files'){showView('files')}
+    else if(act==='extend'){const p=$('#prompt');if(p){p.value=t('extend_prompt');p.focus();updateSendState()}}
+  });
+  host.querySelectorAll('details[data-summary-card]').forEach(card=>{card.addEventListener('toggle',()=>{state.summaryCardOpen=card.open;});});
+  host.querySelectorAll('[data-summary-review]').forEach(btn=>{btn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();const card=btn.closest('details[data-summary-card]');if(card){card.open=true;state.summaryCardOpen=true;}const items=[...host.querySelectorAll('details[data-summary-file]')];state.openSummaryFiles=state.openSummaryFiles||{};const nextOpen=!items.every(d=>d.open);items.forEach(d=>{d.open=nextOpen;state.openSummaryFiles[d.dataset.summaryFile]=nextOpen;});const lbl=btn.querySelector('span');if(lbl)lbl.textContent=nextOpen?t('collapse_all'):t('review_changes');};});
+  host.querySelectorAll('details[data-summary-file]').forEach(d=>{d.addEventListener('toggle',()=>{state.openSummaryFiles=state.openSummaryFiles||{};state.openSummaryFiles[d.dataset.summaryFile]=d.open;});});
+  if(nearBottom){host.scrollTop=host.scrollHeight}else{host.scrollTop=prevScrollTop}
+}
 function eventHTML(ev,idx,visible,running){
   if(ev.type==='status'&&(ev.message==='Bereit'||ev.message==='Ready'||ev.message==='Arbeite...'||ev.message==='Working...'))return'';
   if(idx>0){
@@ -1870,7 +2806,7 @@ function eventHTML(ev,idx,visible,running){
     return `<details class="trajectory-card ${isLive?'active-running':''}" open><summary class="trajectory-summary"><span class="tool-chevron">›</span><span style="color:#a5b4fc;font-weight:700">⚡ NOMA × MICA · Swarm</span><span class="trajectory-file-name">${esc(ev.message||'Parallel Subagents')}</span></summary><div class="trajectory-body"><pre style="margin:0;white-space:pre-wrap;font:12px/1.45 var(--code);color:#cbd5e1">${esc(rawBody)}</pre></div></details>`;
   }
 
-  const editActions=['replace_text','write_file','delete_file','aider_edit','engine_edit','edit','patch_file'];
+  const editActions=['replace_text','write_file','delete_file','apply_patch','aider_edit','engine_edit','edit','patch_file','lsp_rename','lsp_code_action','lsp_format','refactor_apply','cross_lang_rename'];
   if(editActions.includes(ev.action)||(ev.preview&&ev.path)){
     const filePath=ev.path||ev.file||'';
     const fileName=filePath.split(/[\/\\]/).pop()||filePath||ev.message;
@@ -1911,16 +2847,59 @@ function eventHTML(ev,idx,visible,running){
     return `<details class="bubble-row agent tool-step ${isLive?'active-running':''}" ${isLive?'open':''}><summary class="event-summary"><span class="tool-chevron">›</span> <b>${esc(ev.action||ev.type||'Aktion')}</b>: <span class="step-msg ${isLive?'breathing-text':''}">${esc(ev.message||'')}</span></summary>${detail}${meta?`<div class="event-meta">${meta}</div>`:''}</details>`;
   }
   const body=user?esc(ev.message||ev.type||''):renderMarkdown(ev.message||ev.type||'');
-  const speakBtn=isFinal&&ev.message?`<div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="copy-code-btn" type="button" onclick="speakText(decodeURIComponent('${encodeURIComponent(ev.message)}'));event.stopPropagation();">🔊 ${t('speak_aloud')}</button></div>`:'';
+  const safeSpeakPayload=isFinal&&ev.message?encodeURIComponent(ev.message).replace(/'/g,'%27'):'';
+  const speakBtn=safeSpeakPayload?`<div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="copy-code-btn" type="button" onclick="speakText(decodeURIComponent('${safeSpeakPayload}'));event.stopPropagation();">🔊 ${t('speak_aloud')}</button></div>`:'';
   return `<div class="bubble-row ${user?'user':'agent'}${isFinal?' final-result':''}${isErr?' error':''}${isWarn?' warning':''}"><div class="bubble"><div>${body}</div>${speakBtn}${detail}${meta?`<div class="event-meta">${meta}</div>`:''}</div></div>`;
 }
 
+function minimizeApprovalModal(){
+  if(!state.pending)return false;
+  state.approvalMinimized=true;
+  renderApproval();
+  return true;
+}
+function restoreApprovalModal(){
+  if(!state.pending)return false;
+  state.approvalMinimized=false;
+  state.lastApprovalKey='';
+  renderApproval();
+  return true;
+}
 function renderApproval(){
   const modal=$('#approvalModal'),host=$('#approvalDialog'),p=state.pending;
-  if(!p){modal.classList.add('hidden');host.innerHTML='';return}
-  host.innerHTML=`<div class="approval-card"><h2>${esc(p.message||p.action||t('approve'))}</h2><div class="approval-sub">${esc([p.action,p.path,p.command].filter(Boolean).join(' · '))}</div>${p.preview?formatDiff(p.preview):''}<div class="approval-actions"><button class="approve-btn primary" data-decision="once">${t('approve_once')}</button><button class="approve-btn secondary" data-decision="project">${t('approve_project')}</button><button class="approve-btn reject" data-decision="reject">${t('reject')}</button></div></div>`;
+  const pill=$('#approvalMinimizedPill');
+  if(!p){
+    modal.classList.add('hidden');
+    host.innerHTML='';
+    state.lastApprovalKey='';
+    state.approvalMinimized=false;
+    state.approvalError='';
+    if(pill)pill.classList.add('hidden');
+    return;
+  }
+  if(state.approvalMinimized){
+    modal.classList.add('hidden');
+    if(pill){
+      pill.textContent=t('approval_minimized_pill');
+      pill.classList.remove('hidden');
+    }
+    return;
+  }
+  if(pill)pill.classList.add('hidden');
+  const nextKey=`${p.id||''}|${p.action||''}|${p.path||''}|${String(p.preview||'').length}|${state.approvalError||''}|${state.approvingInFlight?1:0}`;
+  if(nextKey===state.lastApprovalKey&&!modal.classList.contains('hidden')&&host.childElementCount>0){
+    return;
+  }
+  state.lastApprovalKey=nextKey;
+  const subText=[p.action,p.path,p.command].filter(Boolean).join(' · ');
+  const previewHtml=p.preview?`<div class="approval-preview-scroll">${formatDiff(p.preview,{maxLines:180})}</div>`:'';
+  const errHtml=state.approvalError?`<div class="approval-error">${esc(state.approvalError)}</div>`:'';
+  const disAttr=state.approvingInFlight?' disabled':'';
+  host.innerHTML=`<div class="approval-card"><div class="approval-header"><div class="approval-title-wrap"><h2>${esc(p.message||p.action||t('approve'))}</h2>${subText?`<div class="approval-sub">${esc(subText)}</div>`:''}</div><button class="approval-minimize-btn" type="button" data-minimize-approval="1" title="${esc(t('minimize_approval'))}" aria-label="${esc(t('minimize_approval'))}">✕</button></div>${previewHtml}${errHtml}<div class="approval-actions"><button class="approve-btn primary" type="button" data-decision="once"${disAttr}>${esc(state.approvingInFlight?t('approval_submitting'):t('approve_once'))}</button><button class="approve-btn secondary" type="button" data-decision="project"${disAttr}>${esc(t('approve_project'))}</button><button class="approve-btn project-all" type="button" data-decision="project_all"${disAttr}>${esc(t('approve_project_all'))}</button><button class="approve-btn reject" type="button" data-decision="reject"${disAttr}>${esc(t('reject'))}</button></div></div>`;
   modal.classList.remove('hidden');
   host.querySelectorAll('[data-decision]').forEach(b=>b.onclick=()=>approve(b.dataset.decision));
+  const minBtn=host.querySelector('[data-minimize-approval]');
+  if(minBtn)minBtn.onclick=()=>minimizeApprovalModal();
 }
 
 
@@ -1952,8 +2931,8 @@ function renderNew(){
         <div class="starter-title">${t('starter_git_title')}</div>
         <div class="starter-desc">${t('starter_git_desc')}</div>
       </button>
-      <button class="starter-card" type="button" data-action="store">
-        <div class="starter-icon">📦</div>
+      <button class="starter-card" type="button" data-action="preview">
+        <div class="starter-icon">▶</div>
         <div class="starter-title">${t('starter_build_title')}</div>
         <div class="starter-desc">${t('starter_build_desc')}</div>
       </button>
@@ -1965,14 +2944,47 @@ function renderNew(){
     $('#prompt').focus();
     updateSendState();
   });
-  $('#newView').querySelectorAll('.starter-card[data-action="store"]').forEach(b=>b.onclick=()=>{
+  $('#newView').querySelectorAll('.starter-card[data-action="preview"]').forEach(b=>b.onclick=()=>{
     haptic(15);
-    playStoreBuild();
+    showView('preview');
   });
 }
 function renderFiles(){const box=$('#attachments');box.classList.toggle('hidden',!state.files.length);box.innerHTML=state.files.map((f,i)=>`<div class="att"><span>${esc(f.name)}${f.frameBadge?' · '+esc(f.frameBadge):''}</span><button type="button" data-remove="${i}">×</button></div>`).join('');box.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{state.files.splice(Number(b.dataset.remove),1);renderFiles()});updateSendState()}
 async function verifyAttachedImageFrame(item){if(!item||!item.data||!/^image\/(png|jpe?g)$/i.test(item.mime||'')||!state.token)return;try{const r=await api('/remote/api/verify-frame',{method:'POST',body:JSON.stringify({image_base64:item.data})});item.frameBadge=r?.passed?t('frame_ok'):t('frame_issue',{issue:(r?.issue_codes||['CHECK_FAILED']).join(', ')});renderFiles()}catch(e){}}
-async function approve(decision){if(!state.pending)return;await api('/remote/api/approve',{method:'POST',body:JSON.stringify({id:state.pending.id,decision,approve:decision!=='reject'})});state.pending=null;renderApproval();await refresh()}
+async function approve(decision){
+  if(!state.pending||state.approvingInFlight)return;
+  const reqId=state.pending.id;
+  state.approvingInFlight=true;
+  state.approvalError='';
+  state.lastApprovalKey='';
+  renderApproval();
+  try{
+    await api('/remote/api/approve',{method:'POST',body:JSON.stringify({id:reqId,decision,approve:decision!=='reject'})});
+    state.pending=null;
+    state.approvalMinimized=false;
+    state.approvalError='';
+    state.lastApprovalKey='';
+    state.approvingInFlight=false;
+    renderApproval();
+    await refresh();
+  }catch(e){
+    const msg=String(e?.message||'').toLowerCase();
+    if(msg.includes('404')||msg.includes('409')||msg.includes('not found')||msg.includes('no pending')||msg.includes('already')){
+      state.pending=null;
+      state.approvalMinimized=false;
+      state.approvalError='';
+      state.lastApprovalKey='';
+      state.approvingInFlight=false;
+      renderApproval();
+      refresh().catch(()=>{});
+      return;
+    }
+    state.approvalError=t('approval_failed')+(e?.message||'Unknown error');
+    state.approvingInFlight=false;
+    state.lastApprovalKey='';
+    renderApproval();
+  }
+}
 function readFile(file){return new Promise((res,rej)=>{if(file.size>MAX_FILE_BYTES)return rej(new Error(t('file_too_large',{name:file.name})));const fr=new FileReader();fr.onerror=()=>rej(fr.error);fr.onload=()=>{const v=String(fr.result||''),i=v.indexOf(',');res({name:file.name,mime:file.type||'application/octet-stream',size:file.size,data:i>=0?v.slice(i+1):v})};fr.readAsDataURL(file)})}
 async function addFiles(files){const list=[...files].filter(Boolean);if(!list.length)return;let total=state.files.reduce((n,f)=>n+f.size,0),room=MAX_FILES-state.files.length;if(room<=0)return window.alert(t('max_files',{count:MAX_FILES}));try{const added=[];for(const f of list.slice(0,room)){if(total+f.size>MAX_TOTAL_BYTES)throw new Error(t('total_too_large'));const item=await readFile(f);state.files.push(item);added.push(item);total+=item.size}renderFiles();added.forEach(item=>verifyAttachedImageFrame(item));$('#prompt').focus()}catch(e){window.alert(e.message)}}
 function appendPromptText(text){text=String(text||'').trim();if(!text)return;const prompt=$('#prompt'),prefix=prompt.value.trim()?' ':'';prompt.value+=prefix+text;prompt.focus();updateSendState()}
@@ -2069,6 +3081,10 @@ function showView(name){
     }
   });
   for(const v of viewOrder)$('#'+v+'View').classList.toggle('hidden',v!==name);
+  if(name==='projects'){loadProjectRunners().catch(()=>{})}
+  else if(name==='preview'){loadProjectRunners().then(()=>{const wr=(state.projectRunners||[]).find(r=>r.kind==='preview');if(wr&&!state.previewUrl){openLivePreview(wr.entry)}}).catch(()=>{})}
+  else if(name==='files'){loadWorkspaceFilesAndGit().catch(()=>{})}
+  else if(name==='review'){loadWorkspacePlan().catch(()=>{})}
   render();
 }
 function swipeView(step){
@@ -2090,7 +3106,7 @@ function bindSwipe(){
     if(e.touches.length!==1)return;
     const tag=(e.target?.tagName||'').toUpperCase();
     if(['INPUT','TEXTAREA','SELECT','OPTION'].includes(tag))return;
-    if(e.target.closest('pre')||e.target.closest('code')||e.target.closest('.diff-view')||e.target.closest('.toolbar')||e.target.closest('.drawer')||e.target.closest('.settings-card'))return;
+    if(e.target.closest('pre')||e.target.closest('code')||e.target.closest('.diff-view')||e.target.closest('.diff-box')||e.target.closest('.approval-modal')||e.target.closest('.approval-preview-scroll')||e.target.closest('.settings-modal')||e.target.closest('.toolbar')||e.target.closest('.drawer')||e.target.closest('.settings-card')||e.target.closest('.preview-frame-wrap')||e.target.closest('.terminal-output'))return;
     sx=e.touches[0].clientX;
     sy=e.touches[0].clientY;
     startTime=Date.now();
@@ -2108,7 +3124,17 @@ function bindSwipe(){
   },{passive:true});
   document.addEventListener('touchcancel',()=>{active=false},{passive:true});
 }
-async function connectEvents(){if(state.es)state.es.close();if(!state.token)return;try{const stream=await api('/remote/api/event-ticket',{method:'POST'});const es=new EventSource('/remote/api/events?ticket='+encodeURIComponent(stream.ticket));state.es=es;es.onmessage=e=>{const ev=JSON.parse(e.data);if(ev.thread_id&&state.currentThread&&ev.thread_id!==state.currentThread)return;state.events.push(ev);if(ev.type==='approval_required')state.pending=ev;if(ev.type==='approval_required')haptic(50);if(ev.type==='approval')state.pending=null;if(ev.type==='final'){haptic(40);if(state.ttsEnabled&&ev.message)speakText(ev.message)}if(ev.type==='status')refresh();render()};es.onerror=()=>{es.close();if(state.es===es)setTimeout(connectEvents,1800)}}catch(e){console.warn(e);setTimeout(connectEvents,1800)}}
+window.addEventListener('message',ev=>{
+  const d=ev?.data;
+  if(d&&d.type==='lc_preview_log'&&d.message){
+    state.previewErrors=state.previewErrors||[];
+    if(state.previewErrors.length<40){
+      state.previewErrors.push(String(d.message).slice(0,260));
+      if(state.view==='preview')renderPreview(false);
+    }
+  }
+});
+async function connectEvents(){if(state.es)state.es.close();if(!state.token)return;try{const stream=await api('/remote/api/event-ticket',{method:'POST'});const es=new EventSource('/remote/api/events?ticket='+encodeURIComponent(stream.ticket));state.es=es;es.onmessage=e=>{try{const ev=JSON.parse(e.data);if(ev.type==='progress_plan'){try{state.runProgress=JSON.parse(ev.detail||'null')}catch{}renderEvents();return}if(ev.thread_id&&state.currentThread&&ev.thread_id!==state.currentThread)return;state.events.push(ev);if(ev.type==='approval_required')state.pending=ev;if(ev.type==='approval_required'){state.approvalMinimized=false;state.approvalError='';state.lastApprovalKey='';haptic(50)}if(ev.type==='approval'){state.pending=null;state.approvalMinimized=false;state.approvalError='';state.lastApprovalKey=''}if(ev.type==='final'){haptic(40);if(state.ttsEnabled&&ev.message)speakText(ev.message)}if(ev.type==='status')refresh();render()}catch(parseErr){console.warn('SSE parse error',parseErr)}};es.onerror=()=>{es.close();if(state.es===es&&state.token)setTimeout(connectEvents,1800)}}catch(e){console.warn(e);if(state.token)setTimeout(connectEvents,1800)}}
 
 
 
@@ -2154,7 +3180,7 @@ composer.ondragleave=()=>composer.classList.remove('drag');
 composer.ondrop=e=>{composer.classList.remove('drag');if(e.dataTransfer?.files?.length){e.preventDefault();addFiles(e.dataTransfer.files)}};
 $('#stopBtn').onclick=async()=>{await api('/remote/api/stop',{method:'POST'});await refresh()};
 $('#sendBtn').onclick=send;
-function syncMobileSupermodelBtn(){const btn=$('#mobileSupermodelBtn');if(!btn)return;const on=!!state.status?.noma_supermodel_enabled;btn.textContent=on?'Supermodell: AN':'Supermodell: AUS';btn.style.borderColor=on?'rgba(168,85,247,0.6)':'rgba(255,255,255,0.12)';btn.style.color=on?'#d8b4fe':'';btn.style.background=on?'rgba(168,85,247,0.16)':''}
+function syncMobileSupermodelBtn(){const btn=$('#mobileSupermodelBtn');if(!btn)return;const on=!!state.status?.noma_supermodel_enabled;btn.textContent=on?t('supermodel_on'):t('supermodel_off');btn.style.borderColor=on?'rgba(168,85,247,0.6)':'rgba(255,255,255,0.12)';btn.style.color=on?'#d8b4fe':'';btn.style.background=on?'rgba(168,85,247,0.16)':''}
 if($('#mobileSupermodelBtn'))$('#mobileSupermodelBtn').onclick=async()=>{try{const next=!state.status?.noma_supermodel_enabled;const r=await api('/remote/api/supermodel',{method:'POST',body:JSON.stringify({enabled:next})});if(state.status)state.status.noma_supermodel_enabled=!!r.noma_supermodel_enabled;syncMobileSupermodelBtn();haptic(12)}catch(e){window.alert(e.message)}};
 $('#prompt').oninput=()=>{
   const p=$('#prompt');
@@ -2201,6 +3227,18 @@ if(ttsInput){
     localStorage.setItem('localcodeRemoteTTS',state.ttsEnabled?'true':'false');
     if(!state.ttsEnabled)stopSpeech();
   };
+}
+const projAutoToggle=$('#projectAutoApproveToggle');
+if(projAutoToggle){
+  projAutoToggle.onchange=e=>{
+    const proj=state.project||state.status?.project||'';
+    if(!proj){e.target.checked=false;return}
+    setProjectAutoApproveFor(proj,!!e.target.checked);
+  };
+}
+const resetProjApprovalsBtn=$('#resetProjectApprovalsBtn');
+if(resetProjApprovalsBtn){
+  resetProjApprovalsBtn.onclick=()=>resetProjectApprovalsFor(state.project||state.status?.project||'');
 }
 
 async function unpairDevice(){
@@ -2252,6 +3290,22 @@ const checkAppUpdateBtn=$('#checkAppUpdateBtn');
 if(checkAppUpdateBtn)checkAppUpdateBtn.onclick=checkAppUpdateNow;
 const updateBannerClose=$('#updateBannerClose');
 if(updateBannerClose)updateBannerClose.onclick=()=>$('#updateBanner').classList.add('hidden');
+const approvalModalEl=$('#approvalModal');
+if(approvalModalEl)approvalModalEl.onclick=e=>{if(e.target===approvalModalEl)minimizeApprovalModal()};
+const approvalPillEl=$('#approvalMinimizedPill');
+if(approvalPillEl)approvalPillEl.onclick=()=>{haptic(12);restoreApprovalModal()};
+function showRuntimeErrorBanner(detail){
+  const b=$('#runtimeErrorBanner'),m=$('#runtimeErrorMsg');
+  if(!b||!m)return;
+  m.textContent=t('runtime_error_title')+String(detail||'Unknown error').slice(0,180);
+  b.classList.remove('hidden');
+}
+const rtReload=$('#runtimeErrorReloadBtn');
+if(rtReload)rtReload.onclick=()=>window.location.reload();
+const rtClose=$('#runtimeErrorCloseBtn');
+if(rtClose)rtClose.onclick=()=>$('#runtimeErrorBanner')?.classList.add('hidden');
+window.addEventListener('error',ev=>{showRuntimeErrorBanner(ev?.message||ev?.error?.message||'Script error')});
+window.addEventListener('unhandledrejection',ev=>{const reason=ev?.reason;const msg=reason?.message||String(reason||'');if(msg&&!/failed to fetch|networkerror|load failed/i.test(msg)){showRuntimeErrorBanner(msg)}});
 $('#diagBtn').onclick=async()=>{
   const box=$('#diagResult');box.classList.remove('hidden');box.textContent='Prüfe Systemdiagnose...';
   try{
@@ -2274,7 +3328,9 @@ window.LocalCodeRemoteControl={
   selectEngine:async e=>{await selectEditingEngine(e);return state.status?.editing_engine},
   openSettings:()=>{updateSettingsView();$('#settingsModal').classList.remove('hidden');return true},
   closeSettings:()=>{$('#settingsModal').classList.add('hidden');return true},
-  handleBack:()=>{if(!$('#settingsModal').classList.contains('hidden')){$('#settingsModal').classList.add('hidden');return true}if($('#drawer').classList.contains('open')){closeDrawer();return true}if(state.view!=='new'){showView('new');return true}return false},
+  handleBack:()=>{if(!$('#approvalModal').classList.contains('hidden')){minimizeApprovalModal();return true}if(!$('#settingsModal').classList.contains('hidden')){$('#settingsModal').classList.add('hidden');return true}if($('#drawer').classList.contains('open')){closeDrawer();return true}if(state.view!=='new'){showView('new');return true}return false},
+  minimizeApproval:()=>minimizeApprovalModal(),
+  restoreApproval:()=>restoreApprovalModal(),
   injectVoice:text=>{appendPromptText(text);return true},
   triggerQrScan:()=>{triggerQrScan();return true},
   pairWithCode:async code=>pairWithCode(code),
@@ -2305,7 +3361,7 @@ if(qrCode){
   showPair();
   tryAutoPair();
 }
-setInterval(refresh,5000);
+setInterval(()=>{if(state.token)refresh()},5000);
 })();
 </script>
 </body>

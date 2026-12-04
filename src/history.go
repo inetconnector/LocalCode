@@ -14,14 +14,15 @@ import (
 )
 
 type ChatThread struct {
-	ID        string    `json:"id"`
-	Project   string    `json:"project"`
-	Title     string    `json:"title"`
-	Model     string    `json:"model,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-	Events    []UIEvent `json:"events"`
-	Archived  bool      `json:"archived,omitempty"`
+	ID          string            `json:"id"`
+	Project     string            `json:"project"`
+	Title       string            `json:"title"`
+	Model       string            `json:"model,omitempty"`
+	CreatedAt   time.Time         `json:"created_at"`
+	UpdatedAt   time.Time         `json:"updated_at"`
+	Events      []UIEvent         `json:"events"`
+	RunProgress *RunProgressState `json:"run_progress,omitempty"`
+	Archived    bool              `json:"archived,omitempty"`
 }
 
 type ChatThreadSummary struct {

@@ -62,6 +62,7 @@ func (s *RemoteServer) routes() {
 	s.mux.HandleFunc("/remote/api/apk-update", s.withAuth(s.handleAPKUpdate))
 	s.mux.HandleFunc("/remote/api/apk-update/download", s.withAuth(s.handleAPKUpdateDownload))
 	s.mux.HandleFunc("/remote/api/approve", s.withAuth(s.handleApprove))
+	s.mux.HandleFunc("/remote/api/project-auto-approve", s.withAuth(s.handleProjectAutoApprove))
 	s.mux.HandleFunc("/remote/api/lockscreen-approve", s.withAuth(s.handleLockscreenApprove))
 	s.mux.HandleFunc("/remote/api/push/register-endpoint", s.withAuth(s.handleRegisterPushEndpoint))
 	s.mux.HandleFunc("/remote/api/stop", s.withAuth(s.handleStop))
@@ -69,16 +70,19 @@ func (s *RemoteServer) routes() {
 	s.mux.HandleFunc("/remote/api/events", s.withStreamTicket(s.handleEvents))
 	s.mux.HandleFunc("/remote/api/android-update", s.withAuth(s.handleAndroidUpdateInfo))
 	s.mux.HandleFunc("/remote/api/android-update/download", s.withAuth(s.handleAndroidUpdateDownload))
+	registerCodexWorkspaceRemoteRoutes(s)
 }
 
 func (s *RemoteServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("X-Frame-Options", "DENY")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
 	w.Header().Set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+	if !strings.HasPrefix(r.URL.Path, "/remote/preview/") {
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+	}
 	if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
 		if origin := r.Header.Get("Origin"); origin != "" && !sameRequestOrigin(origin, r.Host) {
 			http.Error(w, "forbidden origin", http.StatusForbidden)
@@ -422,6 +426,8 @@ func (s *RemoteServer) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"remote_urls":             append([]string(nil), s.state.RemoteURLs...),
 		"editing_engine":          cfg.EditingEngine,
 		"approval_mode":           cfg.ApprovalMode,
+		"auto_approve_projects":   append([]string(nil), cfg.AutoApproveProjects...),
+		"approval_rules_count":    len(cfg.ApprovalRules),
 		"resolved_language":       resolvedLanguage(cfg),
 		"paired_device_count":     len(cfg.RemoteDevices),
 		"noma_supermodel_enabled": cfg.NomaSupermodelEnabled,
@@ -611,9 +617,15 @@ func (s *RemoteServer) handleSnapshot(w http.ResponseWriter, r *http.Request) {
 	runStartedAt := s.state.RunStartedAt
 	lastProgressAt := s.state.LastProgressAt
 	runningProjects := s.state.GetRunningProjectsLocked()
+	runProgress := cloneRunProgressState(s.state.RunProgress)
 	if requestedThread != "" {
 		if t := s.state.Threads[requestedThread]; t != nil && !t.Archived {
 			events = append([]UIEvent(nil), t.Events...)
+			if t.RunProgress != nil {
+				runProgress = cloneRunProgressState(t.RunProgress)
+			} else if s.state.CurrentThread != requestedThread {
+				runProgress = nil
+			}
 			project = t.Project
 			if t.Model != "" {
 				model = t.Model
@@ -641,7 +653,7 @@ func (s *RemoteServer) handleSnapshot(w http.ResponseWriter, r *http.Request) {
 	}
 	s.state.mu.RUnlock()
 	w.Header().Set("Content-Type", "application/json")
-	_ = writeJSON(w, map[string]any{"events": events, "project": project, "model": model, "running": running, "running_projects": runningProjects, "pending": pending, "current_thread": currentThread, "run_id": runID, "run_phase": runPhase, "run_started_at": runStartedAt, "last_progress_at": lastProgressAt})
+	_ = writeJSON(w, map[string]any{"events": events, "project": project, "model": model, "running": running, "running_projects": runningProjects, "pending": pending, "current_thread": currentThread, "run_id": runID, "run_phase": runPhase, "run_started_at": runStartedAt, "last_progress_at": lastProgressAt, "run_progress": runProgress})
 }
 
 func (s *RemoteServer) handleChat(w http.ResponseWriter, r *http.Request) {
@@ -800,6 +812,10 @@ func (s *RemoteServer) handleApprove(w http.ResponseWriter, r *http.Request) {
 		decision.Approved = true
 		decision.Persist = true
 		decision.Scope = "project"
+	case "project_all":
+		decision.Approved = true
+		decision.Persist = true
+		decision.Scope = "project_all"
 	case "global":
 		decision.Approved = true
 		decision.Persist = true
@@ -820,6 +836,72 @@ func (s *RemoteServer) handleApprove(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = writeJSON(w, map[string]any{"ok": true})
+}
+
+func (s *RemoteServer) handleProjectAutoApprove(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		Project    string `json:"project"`
+		Enabled    bool   `json:"enabled"`
+		ResetRules bool   `json:"reset_rules"`
+		ResetAll   bool   `json:"reset_all"`
+	}
+	if err := readJSON(r.Body, &req); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	s.state.mu.RLock()
+	cfg := s.state.Config
+	currentProj := s.state.Project
+	s.state.mu.RUnlock()
+
+	if req.ResetAll {
+		removed, updated, err := s.state.resetProjectApprovals("", true)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = writeJSON(w, map[string]any{
+			"ok":                    true,
+			"reset_all":             true,
+			"removed_rules":         removed,
+			"auto_approve_projects": updated,
+		})
+		return
+	}
+
+	target := strings.TrimSpace(req.Project)
+	if target == "" {
+		target = currentProj
+	}
+	full, err := ensureExistingProjectDir(cfg.RootProjectDir, target)
+	if err != nil {
+		http.Error(w, localizeConfigText(cfg, "Projektverzeichnis ist ungültig: ", "Project directory is invalid: ")+err.Error(), http.StatusBadRequest)
+		return
+	}
+	removed := 0
+	var updated []string
+	if req.ResetRules && !req.Enabled {
+		removed, updated, err = s.state.resetProjectApprovals(full, false)
+	} else {
+		updated, err = s.state.setProjectAutoApprove(full, req.Enabled)
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = writeJSON(w, map[string]any{
+		"ok":                    true,
+		"project":               full,
+		"enabled":               req.Enabled,
+		"removed_rules":         removed,
+		"auto_approve_projects": updated,
+	})
 }
 
 func (s *RemoteServer) handleLockscreenApprove(w http.ResponseWriter, r *http.Request) {

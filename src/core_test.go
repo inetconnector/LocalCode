@@ -1833,7 +1833,7 @@ func TestRemoteTabsSupportSwipeGestures(t *testing.T) {
 	}
 	html := string(data)
 	for _, required := range []string{
-		`const viewOrder=['new','tasks','projects','trash','review'];`,
+		`const viewOrder=['new','tasks','review','preview','files','terminal','projects','trash'];`,
 		`function swipeView(step)`,
 		`function bindSwipe()`,
 		`touchstart`,

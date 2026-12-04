@@ -70,6 +70,17 @@ var allowedMobileRelayRoutes = map[string]string{
 	"/remote/api/project-quarantine":        http.MethodGet,
 	"/remote/api/project-quarantine-action": http.MethodPost,
 	"/remote/api/editing-engine":            http.MethodPost,
+	"/remote/api/project-runners":           http.MethodGet,
+	"/remote/api/preview-ticket":            http.MethodPost,
+	"/remote/api/files":                     http.MethodGet,
+	"/remote/api/file-content":              http.MethodGet,
+	"/remote/api/file-save":                 http.MethodPost,
+	"/remote/api/git-summary":               http.MethodGet,
+	"/remote/api/git-action":                http.MethodPost,
+	"/remote/api/pty":                       http.MethodPost,
+	"/remote/api/verify-runtime":            http.MethodPost,
+	"/remote/api/plan":                      http.MethodGet,
+	"/remote/api/ecosystem-status":          http.MethodGet,
 }
 
 // ValidateMobileRelayRequest enforces fail-closed mobile authority boundaries before any

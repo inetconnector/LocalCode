@@ -124,6 +124,7 @@ public final class MainActivity extends Activity {
     private static final String STATE_WIZARD_TAB = "state_wizard_tab";
     private static final String STATE_WEBVIEW = "state_webview";
     private static final String PREF_LAST_AUTO_UPDATE_SHA = "last_auto_update_sha";
+    private static final String PREF_CACHE_VERSION = "webview_cache_version";
     private static final String ACTION_SELF_UPDATE_STATUS = "com.inetconnector.localcode.SELF_UPDATE_STATUS";
     private static final String DEFAULT_EXTERNAL_UPDATE_FEED = "https://api.github.com/repos/inetconnector/LocalCode/releases/latest";
     private static final int DEFAULT_REMOTE_PORT = 32146;
@@ -163,6 +164,10 @@ public final class MainActivity extends Activity {
     private WebView webView;
     private ScrollView discoveryPanel;
     private LinearLayout connectingOverlay;
+    private LinearLayout recoveryBar;
+    private TextView recoveryLabel;
+    private final AtomicBoolean backEvaluationPending = new AtomicBoolean(false);
+    private volatile long pageWatchdogSeq = 0L;
     private AlertDialog tlsWarningDialog;
     private AlertDialog updateDialog;
     private final AtomicBoolean updateCheckInFlight = new AtomicBoolean(false);
@@ -323,9 +328,31 @@ public final class MainActivity extends Activity {
             return;
         }
         if (webView != null && webView.getVisibility() == View.VISIBLE) {
+            if (!backEvaluationPending.compareAndSet(false, true)) {
+                return;
+            }
+            final AtomicBoolean handled = new AtomicBoolean(false);
+            Runnable fallback = () -> {
+                if (handled.compareAndSet(false, true)) {
+                    backEvaluationPending.set(false);
+                    if (recoveryBar != null && recoveryBar.getVisibility() != View.VISIBLE) {
+                        showRecoveryBar(tr(
+                                "Oberfläche reagiert langsam – neu laden oder PC wechseln?",
+                                "UI is unresponsive – reload or switch PC?"));
+                    } else {
+                        MainActivity.super.onBackPressed();
+                    }
+                }
+            };
+            webView.postDelayed(fallback, 1500L);
             webView.evaluateJavascript(
                     "(function(){return !!(window.LocalCodeRemoteControl&&typeof window.LocalCodeRemoteControl.handleBack==='function'&&window.LocalCodeRemoteControl.handleBack());})()",
                     value -> {
+                        if (!handled.compareAndSet(false, true)) {
+                            return;
+                        }
+                        backEvaluationPending.set(false);
+                        webView.removeCallbacks(fallback);
                         if ("true".equals(value)) {
                             return;
                         }
@@ -369,8 +396,9 @@ public final class MainActivity extends Activity {
             int right = 0;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars());
+                android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
                 top = bars.top;
-                bottom = bars.bottom;
+                bottom = Math.max(bars.bottom, ime.bottom);
                 left = bars.left;
                 right = bars.right;
             } else {
@@ -623,8 +651,68 @@ public final class MainActivity extends Activity {
 
         root.addView(connectingOverlay, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        recoveryBar = new LinearLayout(this);
+        recoveryBar.setOrientation(LinearLayout.VERTICAL);
+        recoveryBar.setPadding(dp(12), dp(10), dp(12), dp(10));
+        recoveryBar.setBackground(createCardDrawable(0xEE1E293B, 0x99F59E0B, 14));
+        recoveryBar.setVisibility(View.GONE);
+
+        recoveryLabel = new TextView(this);
+        recoveryLabel.setText(tr("Remote-Oberfläche konnte nicht geladen werden.", "Remote UI failed to respond."));
+        recoveryLabel.setTextSize(12.5f);
+        recoveryLabel.setTextColor(0xFFFEF3C7);
+        recoveryLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        recoveryLabel.setPadding(0, 0, 0, dp(8));
+        recoveryBar.addView(recoveryLabel, fullWidthWrap());
+
+        LinearLayout recoveryActions = new LinearLayout(this);
+        recoveryActions.setOrientation(LinearLayout.HORIZONTAL);
+        Button recReloadBtn = createActionButton(tr("↻ Neu laden", "↻ Reload"), 0xFF2563EB, 0xFFFFFFFF, v -> {
+            hideRecoveryBar();
+            if (webView != null && !currentRemoteUrl.isEmpty() && isAllowedRemoteUrl(currentRemoteUrl)) {
+                try { webView.clearCache(true); } catch (Exception ignored) {}
+                openRemote(currentRemoteUrl);
+            } else {
+                cancelConnectingAndOpenDiscovery();
+            }
+        });
+        Button recSwitchBtn = createActionButton(tr("📡 PC wechseln", "📡 Switch PC"), 0xFF334155, 0xFFF8FAFC, v -> {
+            hideRecoveryBar();
+            cancelConnectingAndOpenDiscovery();
+        });
+        LinearLayout.LayoutParams btnLp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        btnLp1.setMargins(0, 0, dp(6), 0);
+        LinearLayout.LayoutParams btnLp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        btnLp2.setMargins(dp(6), 0, 0, 0);
+        recoveryActions.addView(recReloadBtn, btnLp1);
+        recoveryActions.addView(recSwitchBtn, btnLp2);
+        recoveryBar.addView(recoveryActions, fullWidthWrap());
+
+        FrameLayout.LayoutParams recLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+        recLp.setMargins(dp(12), dp(8), dp(12), 0);
+        root.addView(recoveryBar, recLp);
+
         setContentView(root);
         renderDiscoveredInstances();
+    }
+
+    private void showRecoveryBar(String message) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed() || recoveryBar == null) return;
+            if (recoveryLabel != null && message != null && !message.trim().isEmpty()) {
+                recoveryLabel.setText(message.trim());
+            }
+            recoveryBar.setVisibility(View.VISIBLE);
+            recoveryBar.bringToFront();
+        });
+    }
+
+    private void hideRecoveryBar() {
+        runOnUiThread(() -> {
+            if (recoveryBar != null) {
+                recoveryBar.setVisibility(View.GONE);
+            }
+        });
     }
 
     private void selectWizardTab(int index) {
@@ -961,13 +1049,20 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSafeBrowsingEnabled(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        if (preferences != null) {
+            long currentVer = installedVersionCode();
+            if (preferences.getLong(PREF_CACHE_VERSION, -1L) != currentVer) {
+                try { webView.clearCache(true); } catch (Exception ignored) {}
+                preferences.edit().putLong(PREF_CACHE_VERSION, currentVer).apply();
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         }
@@ -1073,10 +1168,30 @@ public final class MainActivity extends Activity {
                 if (inDiscoveryMode || url == null || url.isEmpty() || "about:blank".equals(url)) {
                     return;
                 }
+                final long watchSeq = ++pageWatchdogSeq;
                 runOnUiThread(() -> {
                     if (inDiscoveryMode) return;
                     if (connectingOverlay != null) connectingOverlay.setVisibility(View.GONE);
-                    if (webView != null) webView.setVisibility(View.VISIBLE);
+                    if (webView != null) {
+                        webView.setVisibility(View.VISIBLE);
+                        webView.postDelayed(() -> {
+                            if (inDiscoveryMode || watchSeq != pageWatchdogSeq || webView == null || webView.getVisibility() != View.VISIBLE) {
+                                return;
+                            }
+                            webView.evaluateJavascript(
+                                    "(function(){return !!(window.LocalCodeRemoteControl&&document.getElementById('app'));})()",
+                                    value -> {
+                                        if (inDiscoveryMode || watchSeq != pageWatchdogSeq) return;
+                                        if ("true".equals(value)) {
+                                            hideRecoveryBar();
+                                        } else {
+                                            showRecoveryBar(tr(
+                                                    "Remote-UI antwortet nicht korrekt – neu laden oder PC wechseln.",
+                                                    "Remote UI did not initialize properly – reload or switch PC."));
+                                        }
+                                    });
+                        }, 5000L);
+                    }
                 });
             }
 
@@ -1275,6 +1390,7 @@ public final class MainActivity extends Activity {
         public void onAppReady() {
             runOnUiThread(() -> {
                 stopDiscovery();
+                hideRecoveryBar();
                 if (discoveryPanel != null) {
                     discoveryPanel.setVisibility(View.GONE);
                 }
@@ -2228,13 +2344,20 @@ public final class MainActivity extends Activity {
                 String installedSha = computeInstalledApkSha256();
                 boolean newerVersion = remoteCode > installedCode;
                 boolean sameVersionNewHash = (remoteCode > 0 && remoteCode == installedCode && !installedSha.isEmpty() && !remoteSha.equalsIgnoreCase(installedSha));
-                if (!newerVersion && !sameVersionNewHash) return;
+                if (!newerVersion && !sameVersionNewHash) {
+                    if (manual) {
+                        notifyWebUpdateStatus("up_to_date", installedVersionName(), tr("LocalCode-App ist aktuell (v" + installedVersionName() + ").", "LocalCode app is up to date (v" + installedVersionName() + ")."));
+                    }
+                    return;
+                }
                 if (!manual && remoteSha.equalsIgnoreCase(lastPromptedUpdateSha)) return;
                 lastPromptedUpdateSha = remoteSha;
 
                 runOnUiThread(() -> showApkUpdateDialog(origin, token.trim(), remoteVersion, remoteSha));
-            } catch (Exception ignored) {
-                // Silent fail-closed: network or TLS mismatch never prompts an unverified install.
+            } catch (Exception ex) {
+                if (manual) {
+                    notifyWebUpdateStatus("error", "", tr("Update-Prüfung fehlgeschlagen: ", "Update check failed: ") + ex.getMessage());
+                }
             } finally {
                 if (conn != null) conn.disconnect();
                 updateCheckInFlight.set(false);
@@ -2392,6 +2515,7 @@ public final class MainActivity extends Activity {
         inDiscoveryMode = false;
         currentRemoteUrl = target;
         persistConnection(target, expectedFingerprint);
+        hideRecoveryBar();
         runOnUiThread(() -> {
             if (discoveryPanel != null) discoveryPanel.setVisibility(View.GONE);
             if (connectingOverlay != null) {
@@ -2878,14 +3002,13 @@ public final class MainActivity extends Activity {
             if (authToken != null && !authToken.isEmpty()) {
                 conn.setRequestProperty("X-LocalCode-Remote-Token", authToken);
             }
-            if (conn instanceof HttpsURLConnection && pinnedLan && validFingerprint(expectedFingerprint)) {
+            if (conn instanceof HttpsURLConnection && pinnedLan) {
+                if (!validFingerprint(expectedFingerprint)) {
+                    return null;
+                }
                 HttpsURLConnection https = (HttpsURLConnection) conn;
                 https.setSSLSocketFactory(pinnedLanSSLContext(expectedFingerprint).getSocketFactory());
-                https.setHostnameVerifier(discoveryHostnameVerifier());
-            } else if (conn instanceof HttpsURLConnection && pinnedLan && isAllowedRemoteUrl(targetUrl)) {
-                HttpsURLConnection https = (HttpsURLConnection) conn;
-                https.setSSLSocketFactory(discoverySSLContext().getSocketFactory());
-                https.setHostnameVerifier(discoveryHostnameVerifier());
+                https.setHostnameVerifier((hostname, session) -> hostname != null && hostname.equalsIgnoreCase(Uri.parse(targetUrl).getHost()));
             }
             if (conn.getResponseCode() != 200) return null;
             String body = readResponseLimited(conn.getInputStream(), 262144);
@@ -2920,14 +3043,13 @@ public final class MainActivity extends Activity {
             if (authToken != null && !authToken.isEmpty() && pinnedLan) {
                 conn.setRequestProperty("X-LocalCode-Remote-Token", authToken);
             }
-            if (conn instanceof HttpsURLConnection && pinnedLan && validFingerprint(expectedFingerprint)) {
+            if (conn instanceof HttpsURLConnection && pinnedLan) {
+                if (!validFingerprint(expectedFingerprint)) {
+                    throw new SecurityException("Missing pinned TLS fingerprint for LAN APK update");
+                }
                 HttpsURLConnection https = (HttpsURLConnection) conn;
                 https.setSSLSocketFactory(pinnedLanSSLContext(expectedFingerprint).getSocketFactory());
-                https.setHostnameVerifier(discoveryHostnameVerifier());
-            } else if (conn instanceof HttpsURLConnection && pinnedLan && isAllowedRemoteUrl(targetUrl)) {
-                HttpsURLConnection https = (HttpsURLConnection) conn;
-                https.setSSLSocketFactory(discoverySSLContext().getSocketFactory());
-                https.setHostnameVerifier(discoveryHostnameVerifier());
+                https.setHostnameVerifier((hostname, session) -> hostname != null && hostname.equalsIgnoreCase(Uri.parse(targetUrl).getHost()));
             }
             int statusCode = conn.getResponseCode();
             if (statusCode != 200) {
@@ -2937,6 +3059,9 @@ public final class MainActivity extends Activity {
             String requiredSha = (expectedSha256 != null && !expectedSha256.trim().isEmpty())
                     ? expectedSha256.trim()
                     : (headerSha == null ? "" : headerSha.trim());
+            if (!validFingerprint(normalizeFingerprint(requiredSha))) {
+                throw new SecurityException("Missing verified SHA-256 digest for APK update (fail-closed)");
+            }
 
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             long totalBytes = 0L;

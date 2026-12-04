@@ -24,3 +24,11 @@ func ClassifyThreatWithMICA(text string) MicaFFIThreatResult {
 		Error:      "in-process LazyDLL MICA FFI is Windows-only in CGO-free builds",
 	}
 }
+
+// ParseCSTWithMICA reports unavailable on non-Windows CGO-free builds so Pure-Go CST fallback runs.
+func resetMicaFFIForTest() {}
+
+func ParseCSTWithMICA(lang, source string) (ZeroCGOCSTResult, bool) {
+	_, _ = lang, source
+	return ZeroCGOCSTResult{}, false
+}

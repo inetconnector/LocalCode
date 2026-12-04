@@ -3,11 +3,14 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -1068,12 +1071,29 @@ func discoverNomaMicaRoot(project string) string {
 		cur := filepath.Clean(project)
 		for i := 0; i < 6; i++ {
 			candidates = append(candidates, cur)
+			candidates = append(candidates, filepath.Join(cur, "KI", "NomaMica"), filepath.Join(cur, "NomaMica"))
 			parent := filepath.Dir(cur)
 			if parent == cur {
 				break
 			}
 			cur = parent
 		}
+	}
+	if exe, err := os.Executable(); err == nil && strings.TrimSpace(exe) != "" {
+		exeDir := filepath.Dir(exe)
+		candidates = append(candidates,
+			filepath.Join(exeDir, "..", "NomaMica"),
+			filepath.Join(exeDir, "..", "..", "NomaMica"),
+		)
+	}
+	if cwd, err := os.Getwd(); err == nil && strings.TrimSpace(cwd) != "" {
+		candidates = append(candidates,
+			filepath.Join(cwd, "..", "NomaMica"),
+			filepath.Join(cwd, "..", "..", "NomaMica"),
+		)
+	}
+	if prof := userProfileDir(); prof != "" && prof != "." {
+		candidates = append(candidates, filepath.Join(prof, "Projekte", "KI", "NomaMica"))
 	}
 	for _, root := range candidates {
 		nomaPath := filepath.Join(root, "NOMA", "noma_runtime", "coding", "problem_framing.py")
@@ -1303,7 +1323,68 @@ print(json.dumps(out, ensure_ascii=False))
 			plan.WriteString(fmt.Sprintf("  %d. %s\n", idx+1, f))
 		}
 	}
+	if ontBrief := fetchOntologicalPromptBrief(ctx, task, project); ontBrief != "" {
+		plan.WriteString(ontBrief)
+	}
 	return plan.String()
+}
+
+// fetchOntologicalPromptBrief queries loopback NOMA `POST /api/v2/prompt/analyze` (1.5s timeout, fail-open)
+// to enrich multilingual prompts with CILI cross-lingual English code-search terms and constraints.
+func fetchOntologicalPromptBrief(ctx context.Context, task, project string) string {
+	baseURL := strings.TrimRight(strings.TrimSpace(os.Getenv("NOMA_BRIDGE_URL")), "/")
+	if baseURL == "" {
+		baseURL = "http://127.0.0.1:9090"
+	}
+	if !strings.HasPrefix(baseURL, "http://127.0.0.1:") && !strings.HasPrefix(baseURL, "http://localhost:") {
+		return ""
+	}
+	payload, err := json.Marshal(map[string]any{
+		"prompt":         task,
+		"workspace_root": project,
+	})
+	if err != nil {
+		return ""
+	}
+	reqCtx, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+	defer cancel()
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, baseURL+"/api/v2/prompt/analyze", bytes.NewReader(payload))
+	if err != nil {
+		return ""
+	}
+	req.Header.Set("Content-Type", "application/json")
+	client := &http.Client{Timeout: 1500 * time.Millisecond}
+	resp, err := client.Do(req)
+	if err != nil || resp == nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return ""
+	}
+	var parsed struct {
+		Refined struct {
+			Language            string   `json:"language"`
+			TaskMode            string   `json:"task_mode"`
+			CrossLingualEnTerms []string `json:"cross_lingual_en_terms"`
+			SearchQueries       []string `json:"search_queries"`
+			ExtractedConstraints []string `json:"extracted_constraints"`
+		} `json:"refined"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 64*1024)).Decode(&parsed); err != nil {
+		return ""
+	}
+	var b strings.Builder
+	if parsed.Refined.Language != "" || parsed.Refined.TaskMode != "" {
+		b.WriteString(fmt.Sprintf("- Ontologische Sprach-/Intent-Analyse: lang=%s, mode=%s\n", parsed.Refined.Language, parsed.Refined.TaskMode))
+	}
+	if len(parsed.Refined.CrossLingualEnTerms) > 0 {
+		b.WriteString("- CILI Interlinguale Code-Suchbegriffe (EN): " + strings.Join(parsed.Refined.CrossLingualEnTerms, ", ") + "\n")
+	}
+	if len(parsed.Refined.ExtractedConstraints) > 0 {
+		b.WriteString("- Ontologische Randbedingungen: " + strings.Join(parsed.Refined.ExtractedConstraints, " | ") + "\n")
+	}
+	return b.String()
 }
 
 func projectUsesPackageESM(project string) bool {
@@ -1484,7 +1565,8 @@ func genericModuleContract(relPath string) string {
 	case strings.HasSuffix(low, ".html") || strings.HasSuffix(low, ".htm"):
 		return `GENERISCHER MODUL-VERTRAG (NOMA × MICA):
 - Verwende ausschließlich lokale Assets und klassische lokale <script src="..."> Einbindungen in Abhängigkeitsreihenfolge ohne externe HTTP/HTTPS-CDNs.
-- Stelle sicher, dass alle IDs der HTML-Elemente exakt zu den zugehörigen Skripten passen.`
+- Mobile-First Pflicht: Setze <meta name="viewport" content="width=device-width, initial-scale=1.0">, responsive CSS (max-width:100%; height:auto; box-sizing:border-box; overflow-x:hidden) und sichtbare Touch-Bedienelemente für Mobilgeräte sowie Tastatursteuerung für Desktop.
+- Stelle sicher, dass alle IDs der HTML-Elemente und alle Funktionsaufrufe exakt zum eingebetteten Kernmodul passen und die App sofort interaktiv reagiert.`
 	case strings.Contains(low, "audio") || strings.Contains(low, "sound"):
 		return `GENERISCHER MODUL-VERTRAG (NOMA × MICA):
 - Erzeuge alle Soundeffekte prozedural mit Web Audio API (AudioContext, OscillatorNode, GainNode) — lade NIEMALS externe/nicht-existente .mp3- oder .wav-Dateien per fetch/XMLHttpRequest!
@@ -1492,9 +1574,10 @@ func genericModuleContract(relPath string) string {
 - Verwende KEINE ES-import/export-Syntax; stelle das Modul über if (typeof window !== 'undefined') window.SoundFX = ... (und optional geschütztes module.exports) bereit.`
 	case strings.Contains(low, "world") || strings.Contains(low, "level") || strings.Contains(low, "data") || strings.Contains(low, "config") || strings.Contains(low, "engine") || strings.Contains(low, "core"):
 		return `GENERISCHER MODUL-VERTRAG (NOMA × MICA):
-- Halte das Kern-/Datenmodul komplett frei von Top-Level-DOM-/Browser-Abhängigkeiten (kein document, kein ungeschütztes window.*!), damit es sowohl headless in Node-Unit-Tests als auch im Browser läuft.
+- Halte das Kern-/Datenmodul 100% DOM-frei (kein document, kein window.innerHeight, kein Canvas-Rendering im Kernmodul!), damit es sowohl headless in Node-Unit-Tests als auch im Browser fehlerfrei läuft.
+- Nutze ein EINZIGES explizites State-Objekt: exportiere createState() (gibt vollständiges state-Objekt zurück) sowie Funktionen die direkt auf state operieren (z. B. update(state, dt), handleInput(state, action), reset(state)) — KEINE privaten nicht-exportierten Modul-Variablen, auf die Tests nicht zugreifen können!
 - Implementiere sämtliche Funktionen, Methoden, Zustandsübergänge, Reset/Neustart und Exporte vollständig (Rule 7: keine TODO-/Placeholder-Kommentare, keine leeren Methoden oder Kommentar-Blöcke!).
-- KEINE ES-import/export-Syntax! Unterstütze Dual-Export (if (typeof window !== 'undefined') window.<Name> = ...; if (typeof module !== 'undefined' && module.exports) module.exports = ...) ohne externe npm-Abhängigkeiten.`
+- KEINE ES-import/export-Syntax! Unterstütze Dual-Export (if (typeof window !== 'undefined') window.AppCore = ...; if (typeof module !== 'undefined' && module.exports) module.exports = ...) ohne externe npm-Abhängigkeiten.`
 	case strings.Contains(low, "render") || strings.Contains(low, "view"):
 		return `GENERISCHER MODUL-VERTRAG (NOMA × MICA):
 - Trenne Rendering sauber vom Kernmodul, greife EXAKT auf die Felder/Methoden aus dem Live-Manifest zu und überschreibe keinesfalls globale API-Objekte des Kernmoduls.
@@ -1662,7 +1745,7 @@ func shouldDeriveNomaArchitectureBlueprint(project, task string, intent taskInte
 	if requestedSingleOutputFile(task) != "" {
 		return false
 	}
-	if len(strings.TrimSpace(task)) < 80 {
+	if len(strings.TrimSpace(task)) < 40 {
 		return false
 	}
 	return len(collectWorkspaceSourceFiles(project, 2)) == 0
@@ -1884,30 +1967,71 @@ func (s *AppState) nomaResearchReferenceSpec(ctx context.Context, model, task st
 	return brief
 }
 
+func (s *AppState) nomaDeriveFunctionalSpec(ctx context.Context, model, task string, cfg Config) string {
+	if s == nil || s.Ollama == nil || strings.TrimSpace(task) == "" {
+		return ""
+	}
+	specCtx, cancel := context.WithTimeout(ctx, minDuration(45*time.Second, timeDurationSeconds(cfg.ModelTimeout)))
+	defer cancel()
+	prompt := strings.Join([]string{
+		"Analysiere die folgende Nutzeraufgabe eigenständig und erstelle eine knappe, konkrete funktionale Spezifikation (max. 18 Stichpunkte, KEIN Code, KEINE Platzhalter):",
+		"1. Kernmechaniken, Entitäten, Regeln, Kollisionen/Logik und Sieg-/Ziel-/Fehlerbedingungen.",
+		"2. Vollständige Zustandsmaschine (z. B. Start/Titel, Aktiv, Pause, Erfolg/Nächste Stufe, Ende/Neustart) und HUD/Statusanzeigen.",
+		"3. Bedienung & Responsive UX (Desktop-Eingabe + sichtbare mobile Touch-Bedienelemente & Responsive-Skalierung, falls Web/UI).",
+		"4. Konkrete prüfbare Invarianten für automatisierte Tests.",
+		"",
+		"NUTZERAUFGABE:",
+		truncateText(strings.TrimSpace(task), 1800),
+	}, "\n")
+	raw, err := s.Ollama.Chat(specCtx, model, []OllamaMessage{
+		{Role: "system", Content: "Du bist ein erfahrener Principal Product & Software Architect. Leite eine präzise, authentische, vollständig umsetzbare Produktspezifikation direkt aus der Nutzeraufgabe ab."},
+		{Role: "user", Content: prompt},
+	}, nil)
+	if err != nil {
+		return ""
+	}
+	spec := truncateText(strings.TrimSpace(raw), 2200)
+	if spec != "" {
+		s.AddEvent(UIEvent{
+			Type:    "tool_result",
+			Action:  "noma_self_spec",
+			Message: "NOMA · Eigene Funktions- & UX-Spezifikation aus Nutzeraufgabe abgeleitet",
+			Detail:  spec,
+		})
+	}
+	return spec
+}
+
 func (s *AppState) nomaPlanProjectArchitecture(ctx context.Context, model, project, task string, cfg Config) *nomaArchitecturePlan {
 	if s == nil || s.Ollama == nil {
 		return nil
 	}
 	researchBrief := s.nomaResearchReferenceSpec(ctx, model, task, cfg)
+	if researchBrief == "" {
+		if selfSpec := s.nomaDeriveFunctionalSpec(ctx, model, task, cfg); selfSpec != "" {
+			researchBrief = "[ABGELEITETE PRODUKT- & UX-SPEZIFIKATION]:\n" + selfSpec
+		}
+	}
 	researchBlock := ""
 	if researchBrief != "" {
-		researchBlock = "\n\n" + researchBrief + "\nBerücksichtige diese recherchierten Layout-, Regel- und Spezifikationsdetails im Architektur-Blueprint!"
+		researchBlock = "\n\n" + researchBrief + "\nSetze ALLE oben abgeleiteten Mechaniken, Zustände, HUD-Elemente und Eingabemethoden vollständig im Architektur-Blueprint um!"
 	}
-	planPrompt := `Du bist der NOMA-Architekturplaner. Zerlege die folgende Nutzeraufgabe in 4 bis 7 kompakte, modulare Projektdateien (nur JSON, keine Erklärungen außerhalb von JSON).
+	planPrompt := `Du bist der NOMA-Architekturplaner. Zerlege die folgende Nutzeraufgabe in 3 bis 4 kompakte, hochkohäsive Projektdateien (nur JSON, keine Erklärungen außerhalb von JSON).
 
 Regeln:
-1. Jede einzelne Datei MUSS kompakt und fokussiert bleiben (Zielgröße ca. 70-140 Zeilen pro Datei), damit jedes Modul im ersten Durchgang vollständig und fehlerfrei ohne Stubs implementiert werden kann.
-2. Jede Anforderung aus der Nutzeraufgabe MUSS explizit als konkreter Punkt im Feld "features" eines Moduls zugeordnet sein.
-3. Bei Browser-/Web-/Canvas-Anwendungen (HTML + JS):
-   - Trenne komplexe Fachlogik in ZWEI kompakte DOM-freie Kernmodule:
-     a) "src/world.js" (oder "src/data.js"): reine Level-/Layout-Daten, Plattform-/Objekt-Definitionen, Konstanten und Initialzustand (DOM-frei, Dual-Export: if (typeof window !== 'undefined') window.World = ...; if (typeof module !== 'undefined' && module.exports) module.exports = ...).
-     b) "src/engine.js": Physik, Bewegung, Kollisionen, Gegner-/Objekt-Updates, Powerups, Punktestand/Bonus/Leben/Level/Reset (DOM-frei, lädt World per: const World = (typeof module !== 'undefined' && module.exports) ? require('./world') : window.World; und exportiert sauber per if (typeof window !== 'undefined') window.GameEngine = ...; if (typeof module !== 'undefined' && module.exports) module.exports = ...).
-   - Trenne danach prozedurales Web Audio ("src/audio.js", nur OscillatorNode/GainNode, KEINE .mp3/.wav-Dateien), Canvas-Renderer ("src/renderer.js"), Eingabe/Loop ("src/main.js"), Einstiegspunkt ("index.html") und Offline-Unit-Tests ("tests/engine.test.js", ausschließlich node:test + node:assert/strict gegen das DOM-freie Kernmodul — KEIN document, KEIN jest!).
-4. Bei anderen Sprachen (Python/Go/Rust/CLI): trenne analog Daten/Modelle, Kernlogik, Einstiegspunkt und Unit-Tests.
-5. Maximal 7 Dateien, realistische relative Pfade, kurze präzise Funktions-/Exportnamen.
+1. Halte die Dateianzahl bewusst klein (3 Dateien für Web-Apps, 3-4 für CLI/Backend), damit es KEINE Modul-Drift, KEINE Script-Ladereihenfolge-Fehler und KEINE abgebrochenen Skelette gibt. Keine Dokumentationsdateien (README.md / STATE.md) als Modul aufnehmen!
+2. Jede Anforderung aus der Nutzeraufgabe und der abgeleiteten Spezifikation MUSS explizit im Feld "features" zugeordnet sein und vollständig, authentisch (ohne Platzhalter/Mockups) umgesetzt werden.
+3. Bei Browser-/Web-/Canvas-Anwendungen (HTML + JS) verwende EXAKT diese robuste 3-Datei-Architektur:
+   a) "src/core.js": 100% DOM-freie, reine Fachlogik (KEIN document, KEIN window.innerHeight, KEIN Canvas-Rendering in src/core.js!). Nutze ein EINZIGES explizites State-Objekt: createState() erzeugt und liefert das vollständige State-Objekt (Startzustand sofort spielbar/nutzbar oder mit klarem start(state)), update(state, dt) / handleInput(state, action) / reset(state) arbeiten direkt auf state (KEINE versteckten modul-lokalen let-Zustandsvariablen, KEINE ungeschützten localStorage-Aufrufe). Exportiert am Ende dual-safe:
+      if (typeof window !== 'undefined') window.AppCore = { createState, ... };
+      if (typeof module !== 'undefined' && module.exports) module.exports = { createState, ... };
+   b) "index.html": vollständige responsive Web-App mit <meta name="viewport">, mobilem CSS (max-width:100%, height:auto, box-sizing:border-box, overflow-x:hidden), sichtbarem HUD, responsiven Touch-Steuerungs-Buttons für Mobilgeräte, Tastatur-Eingabe und Canvas-/DOM-Renderer + Main-Loop, die <script src="src/core.js"></script> als EINZIGES externes Script vor dem Inline-Boot-Script lädt und über const state = window.AppCore.createState(); arbeitet.
+   c) "tests/core.test.js": echte Offline-Unit-Tests mit node:test + node:assert/strict, die direkt const Core = require('../src/core.js'); importieren, const state = Core.createState(); erzeugen und Zustandsübergänge, Regeln und Randfälle direkt auf state mit echten Assertions prüfen (KEIN document, KEIN window, KEIN jest!).
+4. Bei anderen Sprachen (Python/Go/Rust/CLI): trenne analog Kernlogik, Einstiegspunkt und Unit-Tests (3-4 Dateien).
+5. Maximal 4 Dateien, realistische relative Pfade, kurze präzise Funktions-/Exportnamen.
 
 Antworte ausschließlich mit gültigem JSON im Format:
-{"summary":"...","modules":[{"path":"src/world.js","role":"...","features":["..."],"exports":["..."]}]}
+{"summary":"...","modules":[{"path":"src/core.js","role":"...","features":["..."],"exports":["..."]}]}
 
 NUTZERAUFGABE:
 ` + truncateText(strings.TrimSpace(task), 2200) + researchBlock
@@ -2168,6 +2292,18 @@ func nomaNextStepPlanWithBlueprint(project, originalTask string, blueprint *noma
 		if contract := genericModuleContract(nextFile); contract != "" {
 			d.WriteString("\n" + contract + "\n")
 		}
+		// Generic cross-file contract grounding: when creating entrypoints or tests, embed compact core source modules so signatures/exports match 100% on the first try.
+		nextLow := strings.ToLower(nextFile)
+		if (strings.HasSuffix(nextLow, ".html") || strings.Contains(nextLow, "test")) && len(completedFiles) > 0 {
+			for _, cf := range completedFiles {
+				cfLow := strings.ToLower(cf)
+				if strings.HasSuffix(cfLow, ".js") && !strings.Contains(cfLow, "test") {
+					if raw, err := os.ReadFile(filepath.Join(project, filepath.FromSlash(cf))); err == nil && len(raw) > 0 {
+						d.WriteString(fmt.Sprintf("\nAKTUELLER QUELLCODE VON `%s` (nutze EXAKT diese Funktionsnamen, Rückgabewerte und Exporte!):\n```js\n%s\n```\n", cf, truncateText(string(raw), 4500)))
+					}
+				}
+			}
+		}
 		appendWorkspaceManifest(&d, manifest)
 		return stepBadge, stepTitle, stepDetail, d.String()
 	}
@@ -2180,7 +2316,12 @@ func nomaNextStepPlanWithBlueprint(project, originalTask string, blueprint *noma
 		d.WriteString("[NOMA × MICA × AGENTOS REPARATUR-STEUERUNG]\n")
 		d.WriteString("- Die letzte Test-/Verifikationsprüfung ist FEHLGESCHLAGEN.\n")
 		d.WriteString("- Wiederhole den Test NICHT blind ohne vorherige Dateiänderung!\n")
-		d.WriteString("- AKTUELLER PFLICHTSCHRITT: Korrigiere jetzt die fehlerhafte Quell- oder Testdatei vollständig mit `\"action\": \"write_file\"` (bevorzugt gegenüber fehleranfälligem `replace_text`), ohne bestehende Funktionalität durch Stubs zu kürzen. Führe den Test erst NACH einer erfolgreichen Dateiänderung erneut aus.\n")
+		d.WriteString("- AKTUELLER PFLICHTSCHRITT: Vergleiche den Fehler exakt mit den unten eingebetteten Dateien und korrigiere jetzt die TATSÄCHLICH fehlerhafte Quell- oder Testdatei vollständig mit `\"action\": \"write_file\"` (ohne Funktionalität durch Stubs zu kürzen).\n")
+		for _, cf := range completedFiles {
+			if raw, err := os.ReadFile(filepath.Join(project, filepath.FromSlash(cf))); err == nil && len(raw) > 0 {
+				d.WriteString(fmt.Sprintf("\n--- AKTUELLER STAND `%s` ---\n```\n%s\n```\n", cf, truncateText(string(raw), 3500)))
+			}
+		}
 		appendWorkspaceManifest(&d, manifest)
 		return stepBadge, stepTitle, stepDetail, d.String()
 	}

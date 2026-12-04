@@ -56,8 +56,10 @@ type lspReadResult struct {
 type lspClient struct {
 	stdin         io.WriteCloser
 	cmd           *exec.Cmd
+	workspaceRoot string
 	workspaceURI  string
 	workspaceName string
+	allowWrite    bool
 	mu            sync.Mutex
 	nextID        int
 	diagnostics   []json.RawMessage
@@ -293,7 +295,21 @@ func (c *lspClient) replyToServerRequest(envelope lspEnvelope) error {
 	case "workspace/workspaceFolders":
 		result = []map[string]any{{"uri": c.workspaceURI, "name": c.workspaceName}}
 	case "workspace/applyEdit":
-		result = map[string]any{"applied": false, "failureReason": "LocalCode LSP navigation is read-only"}
+		if !c.allowWrite || strings.TrimSpace(c.workspaceRoot) == "" {
+			result = map[string]any{"applied": false, "failureReason": "LocalCode LSP navigation is read-only"}
+		} else {
+			var params struct {
+				Label string           `json:"label"`
+				Edit  LSPWorkspaceEdit `json:"edit"`
+			}
+			if err := json.Unmarshal(envelope.Params, &params); err != nil {
+				result = map[string]any{"applied": false, "failureReason": "invalid WorkspaceEdit payload: " + err.Error()}
+			} else if _, applyErr := ApplyLSPWorkspaceEditAtomically(c.workspaceRoot, params.Edit); applyErr != nil {
+				result = map[string]any{"applied": false, "failureReason": applyErr.Error()}
+			} else {
+				result = map[string]any{"applied": true}
+			}
+		}
 	default:
 		result = nil
 	}
@@ -402,7 +418,11 @@ func runLSPAction(ctx context.Context, project string, cfg Config, action AgentA
 	defer cancel()
 
 	return defaultLSPPool.withDocumentClient(queryCtx, project, cfg, spec, full, string(text), func(client *lspClient) (string, error) {
-		operation := normalizeLSPOperation(action.Name)
+		opRaw := strings.TrimSpace(action.Name)
+		if opRaw == "" {
+			opRaw = strings.TrimSpace(action.Subaction)
+		}
+		operation := normalizeLSPOperation(opRaw)
 		var method string
 		var params any
 		switch operation {
@@ -416,9 +436,14 @@ func runLSPAction(ctx context.Context, project string, cfg Config, action AgentA
 		case "hover":
 			method = "textDocument/hover"
 			params = lspPositionParams(full, action.Line, action.Character)
-		case "documentsymbol", "symbols":
+		case "documentsymbol", "documentsymbols", "symbols":
 			method = "textDocument/documentSymbol"
 			params = map[string]any{"textDocument": map[string]any{"uri": lspFileURI(full)}}
+		case "diagnostics":
+			// Trigger document sync and surface published LSP diagnostics cleanly.
+			_, _ = client.request(queryCtx, "textDocument/documentSymbol", map[string]any{"textDocument": map[string]any{"uri": lspFileURI(full)}})
+			diagJSON, _ := json.Marshal(client.diagnostics)
+			return formatLSPResult(spec, "textDocument/publishDiagnostics", diagJSON, client.diagnostics), nil
 		case "workspacesymbol":
 			method = "workspace/symbol"
 			params = map[string]any{"query": strings.TrimSpace(action.Query)}

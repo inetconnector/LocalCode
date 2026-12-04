@@ -9,7 +9,7 @@
 - Standardverhalten: Windows-Anzeigesprache verwenden; Deutsch bei deutschem Windows, sonst Englisch. Die manuelle Auswahl muss diese Automatik überschreiben können.
 - Bezeichne externe Programme erst nach vollständiger Werkzeugerkennung als fehlend. Dokumentiere Pfad, Exitcode, STDOUT, STDERR und durchsuchte Orte.
 - Recherchiere bei unbekannter Werkzeugbedienung zuerst offizielle Herstellerdokumentation.
-- Echte mehrdateilige Quellcodeänderungen müssen standardmäßig über `aider_edit` laufen. Die native `replace_text`-/`write_file`-Schleife ist nur für kleine deterministische Verwaltungsänderungen oder als ausdrücklich gewählter Fallback vorgesehen.
+- Echte mehrdateilige Quellcodeänderungen laufen erstklassig (First-Class) über LocalCode Native (`apply_patch`, Write-LSP und die Refactoring-Engine) oder — je nach gewählter Engine — über `aider_edit`. Die native `replace_text`-/`write_file`-Schleife bleibt für gezielte deterministische Änderungen erhalten.
 - Bei Aider-Änderungen müssen Vorher-Backup, Hash-Manifest, Timeout, Prozessbaum-Abbruch, vollständige Ausgabe und sichere Wiederherstellung erhalten bleiben.
 - Aider-Version, CLI-Optionen und Modellpräfixe dürfen nur nach Prüfung gegen offizielle Aider-Dokumentation geändert werden.
 - Führe vor Abschluss `go fmt ./...`, `go test -race -count=1 ./...`, `go vet ./...`, JavaScript-Syntaxprüfungen, den Browser-UI-Smoke-Test für sichtbare Menüs und Windows-amd64-Builds aus.
@@ -27,7 +27,7 @@
 - Default behavior: follow the Windows display language; use German on German Windows and English otherwise. Manual selection must override automatic detection.
 - Do not declare an external tool missing before full tool discovery. Record path, exit code, STDOUT, STDERR, and searched locations.
 - When tool usage is unknown, research official vendor documentation first.
-- Real multi-file source changes must use `aider_edit` by default. The native `replace_text`/`write_file` loop is reserved for small deterministic administrative changes or an explicitly selected fallback.
+- Real multi-file source changes are First-Class in LocalCode Native (`apply_patch`, Write-LSP, and the Refactoring Engine) as well as selectable via `aider_edit`. The native `replace_text`/`write_file` loop remains available for targeted deterministic changes.
 - Aider changes must preserve pre-run backup, hash manifest, timeout, process-tree cancellation, complete output, and guarded restore.
 - Aider version, CLI options, and model prefixes may only be changed after verification against official Aider documentation.
 - Before completion, run `go fmt ./...`, `go test -race -count=1 ./...`, `go vet ./...`, JavaScript syntax checks, the browser UI smoke test for visible menus, and Windows-amd64 builds.
